@@ -1,6 +1,7 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useAuth } from "./AuthContext";
+import { toast } from "sonner";
 
 export interface Product {
   id: string;
@@ -50,7 +51,12 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const savedCart = localStorage.getItem(cartKey);
       
       if (savedCart) {
-        setCart(JSON.parse(savedCart));
+        try {
+          setCart(JSON.parse(savedCart));
+        } catch (error) {
+          console.error("Error parsing cart data:", error);
+          setCart([]);
+        }
       } else {
         setCart([]);
       }
@@ -61,9 +67,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   // Save cart to localStorage
   const saveCart = async (newCart: CartItem[]) => {
-    const cartKey = currentUser ? `cart_${currentUser.uid}` : "guestCart";
-    localStorage.setItem(cartKey, JSON.stringify(newCart));
-    setCart(newCart);
+    try {
+      const cartKey = currentUser ? `cart_${currentUser.uid}` : "guestCart";
+      localStorage.setItem(cartKey, JSON.stringify(newCart));
+      setCart(newCart);
+    } catch (error) {
+      console.error("Error saving cart:", error);
+      toast.error("Failed to update cart. Please try again.");
+    }
   };
 
   const addToCart = async (product: Product, quantity: number) => {
@@ -76,29 +87,43 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ? { ...item, quantity: item.quantity + quantity }
           : item
       );
+      toast.success(`Updated quantity of ${product.name} in cart`);
     } else {
       newCart = [...cart, { ...product, quantity }];
+      toast.success(`Added ${product.name} to cart`);
     }
     
     await saveCart(newCart);
   };
 
   const removeFromCart = async (productId: string) => {
+    const productToRemove = cart.find(item => item.id === productId);
+    if (productToRemove) {
+      toast.success(`Removed ${productToRemove.name} from cart`);
+    }
+    
     const newCart = cart.filter(item => item.id !== productId);
     await saveCart(newCart);
   };
 
   const updateQuantity = async (productId: string, quantity: number) => {
+    if (quantity <= 0) {
+      return removeFromCart(productId);
+    }
+    
     const newCart = cart.map(item => 
       item.id === productId 
         ? { ...item, quantity: quantity }
         : item
     );
+    
     await saveCart(newCart);
+    toast.success("Cart updated");
   };
 
   const clearCart = async () => {
     await saveCart([]);
+    toast.success("Cart cleared");
   };
 
   return (

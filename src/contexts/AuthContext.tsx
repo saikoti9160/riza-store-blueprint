@@ -7,8 +7,7 @@ import {
   onAuthStateChanged, 
   signInWithEmailAndPassword, 
   signOut,
-  getRedirectResult,
-  signInWithRedirect
+  signInWithPopup
 } from "firebase/auth";
 import { auth, googleProvider } from "@/lib/firebase";
 
@@ -17,7 +16,7 @@ type AuthContextType = {
   login: (email: string, password: string) => Promise<UserCredential>;
   signup: (email: string, password: string) => Promise<UserCredential>;
   logout: () => Promise<void>;
-  googleSignIn: () => Promise<void>;
+  googleSignIn: () => Promise<UserCredential | void>;
   loading: boolean;
   isAdmin: boolean;
   userRole: string | null;
@@ -77,9 +76,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return signOut(auth);
   }
 
-  function googleSignIn() {
-    // Use redirect-based authentication instead of popup
-    return signInWithRedirect(auth, googleProvider);
+  async function googleSignIn() {
+    try {
+      // Use popup-based authentication instead of redirect
+      const result = await signInWithPopup(auth, googleProvider);
+      
+      // Set default role for new users
+      if (!userRole) {
+        setUserRole('user');
+      }
+      
+      return result;
+    } catch (error) {
+      console.error("Google sign in error:", error);
+      throw error;
+    }
   }
 
   useEffect(() => {
@@ -95,23 +106,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
     });
 
-    // Check for redirect results on page load
-    getRedirectResult(auth)
-      .then((result) => {
-        if (result?.user) {
-          // User successfully signed in via redirect
-          // Set default role for new users
-          if (!userRole) {
-            setUserRole('user');
-          }
-        }
-      })
-      .catch((error) => {
-        console.error("Redirect sign-in error:", error);
-      });
-
     return unsubscribe;
-  }, [userRole]);
+  }, []);
 
   const value = {
     currentUser,

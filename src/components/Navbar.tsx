@@ -3,11 +3,16 @@ import { Button } from "@/components/ui/button";
 import { ShoppingCart, User, LogOut } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { useCart } from "@/contexts/CartContext";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
 
 export const Navbar = () => {
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, isAdmin } = useAuth();
+  const { cart } = useCart();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  
+  const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const handleLogout = async () => {
     try {
@@ -18,10 +23,17 @@ export const Navbar = () => {
     }
   };
 
+  const getHomeLink = () => {
+    if (isAdmin) {
+      return "/admin";
+    }
+    return "/";
+  };
+
   return (
     <nav className="border-b bg-white">
       <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-        <Link to="/" className="font-playfair text-2xl text-riza-brown">
+        <Link to={getHomeLink()} className="font-playfair text-2xl text-riza-brown">
           RizaStore
         </Link>
         
@@ -53,15 +65,20 @@ export const Navbar = () => {
 
         {/* Action buttons */}
         <div className="hidden md:flex items-center space-x-4">
-          <Link to="/checkout">
+          <Link to="/checkout" className="relative">
             <Button variant="ghost" size="icon">
               <ShoppingCart className="h-5 w-5 text-riza-brown" />
+              {cartItemCount > 0 && (
+                <Badge className="absolute -top-1 -right-1 bg-riza-brown text-white text-xs min-w-[18px] h-[18px] flex items-center justify-center rounded-full p-0">
+                  {cartItemCount}
+                </Badge>
+              )}
             </Button>
           </Link>
           
           {currentUser ? (
             <div className="flex items-center space-x-2">
-              <Link to="/profile">
+              <Link to={isAdmin ? "/admin" : "/profile"}>
                 <Button variant="ghost" size="icon">
                   <User className="h-5 w-5 text-riza-brown" />
                 </Button>
@@ -97,15 +114,20 @@ export const Navbar = () => {
               Contact
             </Link>
             <div className="flex items-center space-x-4 pt-2 border-t">
-              <Link to="/checkout">
+              <Link to="/checkout" className="relative">
                 <Button variant="ghost" size="sm" className="flex items-center">
                   <ShoppingCart className="h-4 w-4 mr-2 text-riza-brown" /> Cart
+                  {cartItemCount > 0 && (
+                    <Badge className="ml-1 bg-riza-brown text-white">
+                      {cartItemCount}
+                    </Badge>
+                  )}
                 </Button>
               </Link>
               
               {currentUser ? (
                 <>
-                  <Link to="/profile">
+                  <Link to={isAdmin ? "/admin" : "/profile"}>
                     <Button variant="ghost" size="sm" className="flex items-center">
                       <User className="h-4 w-4 mr-2 text-riza-brown" /> Profile
                     </Button>
