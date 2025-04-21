@@ -21,7 +21,7 @@ const ContactPage = () => {
     // Here you would typically send this data to your backend or a service like Firebase
     // For now, we'll just simulate a successful submission
     setTimeout(() => {
-      toast.success('Message sent successfully! We'll get back to you soon.');
+      toast.success("Message sent successfully! We'll get back to you soon.");
       setName('');
       setEmail('');
       setSubject('');
