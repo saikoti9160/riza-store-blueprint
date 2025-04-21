@@ -1,11 +1,19 @@
 
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import { useAuth } from "@/contexts/AuthContext";
 
 export const Hero = () => {
+  const { currentUser } = useAuth();
+
   return (
     <div className="relative bg-riza-beige">
       <div className="container mx-auto px-4 py-24 flex flex-col items-center text-center">
+        {currentUser && (
+          <p className="text-riza-brown/70 mb-2">
+            Welcome back, {currentUser.displayName || currentUser.email?.split('@')[0] || 'Friend'}
+          </p>
+        )}
         <h1 className="font-playfair text-4xl md:text-6xl text-riza-brown mb-6">
           Sip Sustainably.
           <br />
