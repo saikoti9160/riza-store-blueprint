@@ -29,13 +29,14 @@ import AdminSettings from "./pages/admin/AdminSettings";
 import { useAuth } from "./contexts/AuthContext";
 
 const AdminRoute = ({ children }) => {
-  const { currentUser, isAdmin } = useAuth();
+  const { currentUser, isAdmin, userRole } = useAuth();
 
   if (!currentUser) {
     return <Navigate to="/signin" replace />;
   }
 
-  if (!isAdmin) {
+  // Check both isAdmin flag and userRole for additional safety
+  if (!isAdmin || userRole !== "admin") {
     return <Navigate to="/" replace />;
   }
 
