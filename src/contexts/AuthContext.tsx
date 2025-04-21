@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { 
   User, 
@@ -9,8 +8,10 @@ import {
   signOut,
   signInWithPopup
 } from "firebase/auth";
-import { auth, googleProvider } from "@/lib/firebase";
+import { auth, googleProvider, db } from "@/lib/firebase"; // Make sure db is imported
+import { doc, getDoc } from "firebase/firestore"; // Firestore functions
 
+// Define the context type
 type AuthContextType = {
   currentUser: User | null;
   login: (email: string, password: string) => Promise<UserCredential>;
@@ -25,9 +26,10 @@ type AuthContextType = {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-// Use local storage for user role persistence
+// Local Storage key for user role
 const LOCAL_STORAGE_ROLE_KEY = 'userRole';
 
+// Hook to use AuthContext easily
 export const useAuth = () => {
   const context = useContext(AuthContext);
   if (!context) {
@@ -36,33 +38,28 @@ export const useAuth = () => {
   return context;
 };
 
+// Provider component
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(() => {
-    // Initialize from localStorage if available
     return localStorage.getItem(LOCAL_STORAGE_ROLE_KEY);
   });
 
-  // Persist user role to localStorage whenever it changes
+  // Save role into localStorage whenever it changes
   useEffect(() => {
     if (userRole) {
       localStorage.setItem(LOCAL_STORAGE_ROLE_KEY, userRole);
     } else {
       localStorage.removeItem(LOCAL_STORAGE_ROLE_KEY);
     }
-    
-    // Set isAdmin based on userRole
     setIsAdmin(userRole === 'admin');
   }, [userRole]);
 
   async function signup(email: string, password: string) {
     const result = await createUserWithEmailAndPassword(auth, email, password);
-    
-    // Set default user role
-    setUserRole('user');
-    
+    setUserRole('user'); // Default role after signup
     return result;
   }
 
@@ -78,31 +75,46 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   async function googleSignIn() {
     try {
-      // Use popup-based authentication instead of redirect
       const result = await signInWithPopup(auth, googleProvider);
-      
-      // Set default role for new users
       if (!userRole) {
-        setUserRole('user');
+        setUserRole('user'); // Default role for Google Sign-In
       }
-      
       return result;
     } catch (error) {
-      console.error("Google sign in error:", error);
+      console.error("Google sign-in error:", error);
       throw error;
     }
   }
 
+  // Fetch user role from Firestore after login
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
-      
-      if (!user) {
-        // Clear role when user logs out
+
+      if (user) {
+        try {
+          const userDoc = await getDoc(doc(db, "users", user.uid));
+          
+          if (userDoc.exists()) {
+            const data = userDoc.data();
+            const role = data?.role || 'user';
+            setUserRole(role);
+            setIsAdmin(role === 'admin');
+          } else {
+            console.warn("No user document found, setting default role.");
+            setUserRole('user');
+            setIsAdmin(false);
+          }
+        } catch (error) {
+          console.error("Error fetching user role:", error);
+          setUserRole('user');
+          setIsAdmin(false);
+        }
+      } else {
         setUserRole(null);
         setIsAdmin(false);
       }
-      
+
       setLoading(false);
     });
 
@@ -127,3 +139,5 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     </AuthContext.Provider>
   );
 };
+
+export default AuthProvider;
