@@ -1,7 +1,6 @@
-
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, addDoc } from "firebase/firestore";
+import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, addDoc, getDoc } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
 // In production, use environment variables for these values
@@ -106,7 +105,7 @@ export const sampleProducts = [
   }
 ];
 
-// Sample users data
+// Add admin user to sample users
 export const sampleUsers = {
   admin: {
     email: "admin@rizastore.com",
@@ -187,11 +186,38 @@ export const initializeDatabase = async () => {
         await setDoc(doc(db, "orders", order.id), order);
       }
     }
+
+    // Add admin user to Firestore for proper admin authorization
+    const usersCollection = collection(db, "users");
+    await setDoc(doc(db, "users", "admin"), {
+      email: sampleUsers.admin.email,
+      role: "admin",
+      createdAt: new Date().toISOString()
+    });
     
     console.log("Database initialized successfully!");
     return true;
   } catch (error) {
     console.error("Error initializing database:", error);
+    return false;
+  }
+};
+
+// Function to check if a user is an admin
+export const isAdminUser = async (email) => {
+  if (!email) return false;
+  
+  try {
+    // First check if it's the hardcoded admin email
+    if (email === sampleUsers.admin.email) return true;
+    
+    // Then check the users collection in Firestore
+    const userRef = doc(db, "users", email.replace(/\./g, ","));
+    const userDoc = await getDoc(userRef);
+    
+    return userDoc.exists() && userDoc.data().role === "admin";
+  } catch (error) {
+    console.error("Error checking admin status:", error);
     return false;
   }
 };
