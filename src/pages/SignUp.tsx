@@ -51,12 +51,13 @@ const SignUp = () => {
   const handleGoogleSignIn = async () => {
     try {
       setIsLoading(true);
-      // This will redirect the user away from the current page
       await googleSignIn();
-      // Code after this point won't execute immediately due to the redirect
+      toast.success('Account created with Google successfully!');
+      navigate('/');
     } catch (error) {
       console.error('Google sign up error:', error);
       toast.error('Failed to create account with Google.');
+    } finally {
       setIsLoading(false);
     }
   };
