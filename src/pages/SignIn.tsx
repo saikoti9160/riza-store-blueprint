@@ -12,7 +12,7 @@ const SignIn = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login, googleSignIn } = useAuth();
+  const { login, googleSignIn, setUserRole } = useAuth();
   const navigate = useNavigate();
 
   const handleSignIn = async (e: React.FormEvent) => {
@@ -26,6 +26,14 @@ const SignIn = () => {
     try {
       setIsLoading(true);
       await login(email, password);
+      
+      // Manual role assignment for demonstration purposes
+      if (email === 'admin@example.com') {
+        setUserRole('admin');
+      } else {
+        setUserRole('user');
+      }
+      
       toast.success('Signed in successfully!');
       navigate('/');
     } catch (error) {
@@ -39,13 +47,12 @@ const SignIn = () => {
   const handleGoogleSignIn = async () => {
     try {
       setIsLoading(true);
+      // This will redirect the user away from the current page
       await googleSignIn();
-      toast.success('Signed in with Google successfully!');
-      navigate('/');
+      // Code after this point won't execute immediately due to the redirect
     } catch (error) {
       console.error('Google sign in error:', error);
       toast.error('Failed to sign in with Google.');
-    } finally {
       setIsLoading(false);
     }
   };

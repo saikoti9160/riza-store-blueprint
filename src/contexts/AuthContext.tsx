@@ -6,25 +6,28 @@ import {
   createUserWithEmailAndPassword, 
   onAuthStateChanged, 
   signInWithEmailAndPassword, 
-  signInWithPopup, 
-  signOut 
+  signOut,
+  getRedirectResult,
+  signInWithRedirect
 } from "firebase/auth";
-import { auth, googleProvider, db } from "@/lib/firebase";
-import { doc, getDoc, setDoc } from "firebase/firestore";
+import { auth, googleProvider } from "@/lib/firebase";
 
 type AuthContextType = {
   currentUser: User | null;
   login: (email: string, password: string) => Promise<UserCredential>;
   signup: (email: string, password: string) => Promise<UserCredential>;
   logout: () => Promise<void>;
-  googleSignIn: () => Promise<UserCredential>;
+  googleSignIn: () => Promise<void>;
   loading: boolean;
   isAdmin: boolean;
   userRole: string | null;
-  checkAdminStatus: (userId: string) => Promise<boolean>;
+  setUserRole: (role: string | null) => void;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+// Use local storage for user role persistence
+const LOCAL_STORAGE_ROLE_KEY = 'userRole';
 
 export const useAuth = () => {
   const context = useContext(AuthContext);
@@ -38,93 +41,33 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [currentUser, setCurrentUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [isAdmin, setIsAdmin] = useState(false);
-  const [userRole, setUserRole] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(() => {
+    // Initialize from localStorage if available
+    return localStorage.getItem(LOCAL_STORAGE_ROLE_KEY);
+  });
 
-  async function checkAdminStatus(userId: string) {
-    if (!userId) return false;
-    
-    try {
-      // First try to get user from Firestore
-      const userDocRef = doc(db, "users", userId);
-      
-      try {
-        const userDoc = await getDoc(userDocRef);
-        
-        if (userDoc.exists()) {
-          const userData = userDoc.data();
-          setUserRole(userData.role || null);
-          
-          // Check if user has admin role
-          if (userData.role === "admin") {
-            console.log("Admin user found in Firestore");
-            setIsAdmin(true);
-            return true;
-          }
-        }
-      } catch (error) {
-        console.error("Error accessing Firestore:", error);
-        // If there's a Firestore error, fall back to email check
-      }
-      
-      // Fallback: Check if current user's email is admin email
-      if (currentUser?.email === "admin@rizastore.com") {
-        console.log("Admin email detected as fallback");
-        setIsAdmin(true);
-        setUserRole("admin");
-        return true;
-      }
-      
-      setIsAdmin(false);
-      return false;
-    } catch (error) {
-      console.error("Error checking admin status:", error);
-      setIsAdmin(false);
-      return false;
+  // Persist user role to localStorage whenever it changes
+  useEffect(() => {
+    if (userRole) {
+      localStorage.setItem(LOCAL_STORAGE_ROLE_KEY, userRole);
+    } else {
+      localStorage.removeItem(LOCAL_STORAGE_ROLE_KEY);
     }
-  }
+    
+    // Set isAdmin based on userRole
+    setIsAdmin(userRole === 'admin');
+  }, [userRole]);
 
   async function signup(email: string, password: string) {
     const result = await createUserWithEmailAndPassword(auth, email, password);
     
-    try {
-      // For demo purposes - try to write to Firestore but handle errors gracefully
-      try {
-        await setDoc(doc(db, "users", result.user.uid), {
-          email,
-          role: email === "admin@rizastore.com" ? "admin" : "user",
-          createdAt: new Date().toISOString()
-        });
-        
-        // Set user role right away
-        setUserRole(email === "admin@rizastore.com" ? "admin" : "user");
-        
-        if (email === "admin@rizastore.com") {
-          setIsAdmin(true);
-        }
-      } catch (firestoreError) {
-        console.error("Could not write to Firestore:", firestoreError);
-        // Still set the role in memory even if Firestore write fails
-        setUserRole(email === "admin@rizastore.com" ? "admin" : "user");
-        if (email === "admin@rizastore.com") {
-          setIsAdmin(true);
-        }
-      }
-    } catch (error) {
-      console.error("Error handling user role:", error);
-    }
+    // Set default user role
+    setUserRole('user');
     
     return result;
   }
 
   async function login(email: string, password: string) {
-    // Set isAdmin flag based on email for demo purposes
-    if (email === "admin@rizastore.com") {
-      setIsAdmin(true);
-      setUserRole("admin");
-    } else {
-      setIsAdmin(false);
-      setUserRole("user");
-    }
     return signInWithEmailAndPassword(auth, email, password);
   }
 
@@ -134,55 +77,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return signOut(auth);
   }
 
-  async function googleSignIn() {
-    const result = await signInWithPopup(auth, googleProvider);
-    
-    // Check if this Google user already exists in our users collection
-    try {
-      const userDocRef = doc(db, "users", result.user.uid);
-      
-      try {
-        const userDoc = await getDoc(userDocRef);
-        
-        if (!userDoc.exists()) {
-          // Create a new user record
-          await setDoc(userDocRef, {
-            email: result.user.email,
-            role: result.user.email === "admin@rizastore.com" ? "admin" : "user",
-            createdAt: new Date().toISOString()
-          });
-        }
-        
-        // Set user role based on the document
-        if (userDoc.exists()) {
-          const userData = userDoc.data();
-          setUserRole(userData.role || "user");
-          setIsAdmin(userData.role === "admin");
-        } else {
-          setUserRole(result.user.email === "admin@rizastore.com" ? "admin" : "user");
-          setIsAdmin(result.user.email === "admin@rizastore.com");
-        }
-      } catch (firestoreError) {
-        console.error("Could not access Firestore:", firestoreError);
-        // Fallback to email check
-        setUserRole(result.user.email === "admin@rizastore.com" ? "admin" : "user");
-        setIsAdmin(result.user.email === "admin@rizastore.com");
-      }
-    } catch (error) {
-      console.error("Error handling Google sign-in:", error);
-    }
-    
-    return result;
+  function googleSignIn() {
+    // Use redirect-based authentication instead of popup
+    return signInWithRedirect(auth, googleProvider);
   }
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (user) => {
       setCurrentUser(user);
       
-      if (user) {
-        // Check user role when auth state changes
-        await checkAdminStatus(user.uid);
-      } else {
+      if (!user) {
+        // Clear role when user logs out
         setUserRole(null);
         setIsAdmin(false);
       }
@@ -190,8 +95,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setLoading(false);
     });
 
+    // Check for redirect results on page load
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result?.user) {
+          // User successfully signed in via redirect
+          // Set default role for new users
+          if (!userRole) {
+            setUserRole('user');
+          }
+        }
+      })
+      .catch((error) => {
+        console.error("Redirect sign-in error:", error);
+      });
+
     return unsubscribe;
-  }, []);
+  }, [userRole]);
 
   const value = {
     currentUser,
@@ -202,7 +122,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loading,
     isAdmin,
     userRole,
-    checkAdminStatus
+    setUserRole
   };
 
   return (
