@@ -1,7 +1,5 @@
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { collection, doc, getDoc, setDoc, updateDoc } from "firebase/firestore";
-import { db } from "@/lib/firebase";
+import React, { createContext, useContext, useState, useEffect } from "react";
 import { useAuth } from "./AuthContext";
 
 export interface Product {
@@ -44,42 +42,27 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   // Calculate cart total
   const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
 
-  // Load cart from Firestore when user changes
+  // Load cart from localStorage
   useEffect(() => {
-    const fetchCart = async () => {
-      if (currentUser) {
-        const cartDocRef = doc(db, "carts", currentUser.uid);
-        const cartDoc = await getDoc(cartDocRef);
-        
-        if (cartDoc.exists()) {
-          setCart(cartDoc.data().items || []);
-        } else {
-          // Create empty cart if it doesn't exist
-          await setDoc(cartDocRef, { items: [] });
-          setCart([]);
-        }
+    const loadCart = () => {
+      // For simplicity, we'll use localStorage for both users and guests
+      const cartKey = currentUser ? `cart_${currentUser.uid}` : "guestCart";
+      const savedCart = localStorage.getItem(cartKey);
+      
+      if (savedCart) {
+        setCart(JSON.parse(savedCart));
       } else {
-        // Use local storage for guests
-        const savedCart = localStorage.getItem("guestCart");
-        if (savedCart) {
-          setCart(JSON.parse(savedCart));
-        } else {
-          setCart([]);
-        }
+        setCart([]);
       }
     };
 
-    fetchCart();
+    loadCart();
   }, [currentUser]);
 
-  // Save cart to Firestore or localStorage
+  // Save cart to localStorage
   const saveCart = async (newCart: CartItem[]) => {
-    if (currentUser) {
-      const cartDocRef = doc(db, "carts", currentUser.uid);
-      await updateDoc(cartDocRef, { items: newCart });
-    } else {
-      localStorage.setItem("guestCart", JSON.stringify(newCart));
-    }
+    const cartKey = currentUser ? `cart_${currentUser.uid}` : "guestCart";
+    localStorage.setItem(cartKey, JSON.stringify(newCart));
     setCart(newCart);
   };
 
