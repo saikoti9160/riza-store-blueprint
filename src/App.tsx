@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -61,17 +60,9 @@ const queryClient = new QueryClient();
 const AppRoutes = () => {
   const { userRole } = useAuth();
   
-  // Redirect logged in users based on role
-  const renderHome = () => {
-    if (userRole === 'admin') {
-      return <Navigate to="/admin" replace />;
-    }
-    return <Index />;
-  };
-
   return (
     <Routes>
-      <Route path="/" element={renderHome()} />
+      <Route path="/" element={<Index />} />
       <Route path="/shop" element={<Shop />} />
       <Route path="/product/:productId" element={<ProductDetail />} />
       <Route path="/signin" element={<SignIn />} />
