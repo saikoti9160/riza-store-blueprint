@@ -4,23 +4,43 @@ import AdminLayout from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { ChartContainer } from '@/components/ui/chart';
 import { Line, LineChart, XAxis, YAxis, Tooltip as RechartsTooltip } from 'recharts';
+import { useAnalytics } from '@/hooks/useAnalytics';
 
 const AdminAnalytics = () => {
-  const data = [
-    { name: 'Jan', revenue: 4200, orders: 42 },
-    { name: 'Feb', revenue: 3800, orders: 38 },
-    { name: 'Mar', revenue: 5100, orders: 51 },
-    { name: 'Apr', revenue: 5800, orders: 58 },
-    { name: 'May', revenue: 6500, orders: 65 },
-    { name: 'Jun', revenue: 8700, orders: 87 },
-    { name: 'Jul', revenue: 7900, orders: 79 },
-  ];
+  const { data, metrics } = useAnalytics();
 
   return (
     <AdminLayout>
       <div className="mb-6">
         <h2 className="text-xl font-semibold">Analytics</h2>
         <p className="text-muted-foreground">Sales and performance analytics</p>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Total Revenue</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">₹{metrics.totalRevenue.toLocaleString()}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{metrics.totalOrders}</div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Average Order Value</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">₹{metrics.averageOrderValue.toFixed(2)}</div>
+          </CardContent>
+        </Card>
       </div>
 
       <Card className="mb-6">
