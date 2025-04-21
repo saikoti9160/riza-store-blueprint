@@ -9,7 +9,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { sampleOrders } from '@/lib/firebase';
 
 const Profile = () => {
-  const { currentUser, logout } = useAuth();
+  const { currentUser, logout, userRole } = useAuth();
   const [orders, setOrders] = useState([]);
   
   useEffect(() => {
@@ -63,6 +63,11 @@ const Profile = () => {
                             <p className="text-gray-600">{currentUser.displayName}</p>
                           </div>
                         )}
+                        
+                        <div>
+                          <h3 className="text-lg font-medium">Role</h3>
+                          <p className="text-gray-600 capitalize">{userRole || "User"}</p>
+                        </div>
                         
                         <div>
                           <h3 className="text-lg font-medium">Account Created</h3>
