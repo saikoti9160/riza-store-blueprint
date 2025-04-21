@@ -13,7 +13,7 @@ const SignUp = () => {
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { signup, googleSignIn } = useAuth();
+  const { signup, googleSignIn, setUserRole } = useAuth();
   const navigate = useNavigate();
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -32,6 +32,12 @@ const SignUp = () => {
     try {
       setIsLoading(true);
       await signup(email, password);
+      
+      // For demonstration, set role to 'admin' for specific test emails
+      if (email === 'admin@example.com') {
+        setUserRole('admin');
+      }
+      
       toast.success('Account created successfully!');
       navigate('/');
     } catch (error) {
@@ -45,13 +51,12 @@ const SignUp = () => {
   const handleGoogleSignIn = async () => {
     try {
       setIsLoading(true);
+      // This will redirect the user away from the current page
       await googleSignIn();
-      toast.success('Account created with Google successfully!');
-      navigate('/');
+      // Code after this point won't execute immediately due to the redirect
     } catch (error) {
       console.error('Google sign up error:', error);
       toast.error('Failed to create account with Google.');
-    } finally {
       setIsLoading(false);
     }
   };
