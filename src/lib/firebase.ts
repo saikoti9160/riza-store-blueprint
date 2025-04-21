@@ -1,17 +1,18 @@
 
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
-import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc } from "firebase/firestore";
+import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, addDoc } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
-// Replace with your own Firebase config
+// Replace with your own Firebase config or use this demo one
+// In production, use environment variables for these values
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDemoKeyDemoKeyDemoKeyDemoKeyDemoK",
+  authDomain: "rizastore-demo.firebaseapp.com",
+  projectId: "rizastore-demo",
+  storageBucket: "rizastore-demo.appspot.com",
+  messagingSenderId: "123456789012",
+  appId: "1:123456789012:web:abcdef1234567890abcdef"
 };
 
 // Initialize Firebase
@@ -21,7 +22,7 @@ export const db = getFirestore(app);
 export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 
-// Sample products data for India
+// Sample products data for India (in INR)
 export const sampleProducts = [
   {
     id: "p1",
@@ -82,6 +83,26 @@ export const sampleProducts = [
     size: "Regular",
     color: "Brown",
     featured: true
+  },
+  {
+    id: "p7",
+    name: "Eco-Friendly Dinner Plate Set - 4 Pieces",
+    price: 1499,
+    description: "Set of 4 dinner plates made from sustainable rice husk material. Perfect for your dining table. Microwave safe.",
+    imageUrl: "https://placehold.co/400x400?text=Dinner+Plates",
+    size: "Regular",
+    color: "Natural",
+    featured: true
+  },
+  {
+    id: "p8",
+    name: "Rice Husk Cutlery Set - 16 Pieces",
+    price: 899,
+    description: "Complete cutlery set made from biodegradable rice husk material. Includes forks, knives, and spoons for 4 people.",
+    imageUrl: "https://placehold.co/400x400?text=Cutlery+Set",
+    size: "Standard",
+    color: "Natural",
+    featured: false
   }
 ];
 
@@ -111,7 +132,8 @@ export const sampleOrders = [
     total: 1397,
     status: "pending",
     createdAt: new Date().toISOString(),
-    address: "123 Green Street, Mumbai, Maharashtra, 400001, India"
+    address: "123 Green Street, Mumbai, Maharashtra, 400001, India",
+    paymentMethod: "Cash on Delivery"
   },
   {
     id: "o2",
@@ -123,7 +145,21 @@ export const sampleOrders = [
     total: 1748,
     status: "shipped",
     createdAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(), // 3 days ago
-    address: "456 Eco Lane, Delhi, 110001, India"
+    address: "456 Eco Lane, Delhi, 110001, India",
+    paymentMethod: "Online Payment"
+  },
+  {
+    id: "o3",
+    userId: "user789",
+    products: [
+      { productId: "p7", quantity: 2 },
+      { productId: "p8", quantity: 1 }
+    ],
+    total: 3897,
+    status: "delivered",
+    createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000).toISOString(), // 10 days ago
+    address: "789 Sustainable Road, Bangalore, Karnataka, 560001, India",
+    paymentMethod: "Online Payment"
   }
 ];
 
@@ -141,11 +177,38 @@ export const initializeDatabase = async () => {
       }
     }
     
+    // Add sample orders (if needed)
+    const ordersCollection = collection(db, "orders");
+    const ordersSnapshot = await getDocs(ordersCollection);
+    
+    if (ordersSnapshot.empty) {
+      console.log("No orders found, adding sample orders");
+      for (const order of sampleOrders) {
+        await setDoc(doc(db, "orders", order.id), order);
+      }
+    }
+    
     console.log("Database initialized successfully!");
     return true;
   } catch (error) {
     console.error("Error initializing database:", error);
     return false;
+  }
+};
+
+// Function to add a new order
+export const addOrder = async (orderData) => {
+  try {
+    const ordersCollection = collection(db, "orders");
+    const newOrderRef = await addDoc(ordersCollection, {
+      ...orderData,
+      createdAt: new Date().toISOString(),
+      status: "pending"
+    });
+    return newOrderRef.id;
+  } catch (error) {
+    console.error("Error adding order:", error);
+    throw error;
   }
 };
 

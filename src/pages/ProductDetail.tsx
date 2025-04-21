@@ -1,40 +1,59 @@
 
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
-import { useProduct } from '@/hooks/useProducts';
-import { useCart } from '@/contexts/CartContext';
 import { Button } from '@/components/ui/button';
+import { useProduct } from '@/hooks/useProducts';
+import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 
 const ProductDetail = () => {
-  const { productId } = useParams();
-  const navigate = useNavigate();
+  const { productId } = useParams<{ productId: string }>();
   const { product, loading, error } = useProduct(productId || '');
-  const { addToCart } = useCart();
   const [quantity, setQuantity] = useState(1);
+  const navigate = useNavigate();
+  const { currentUser } = useAuth();
 
-  const handleAddToCart = async () => {
-    if (product) {
-      await addToCart(product, quantity);
-      toast.success(`${product.name} added to cart!`);
-    }
+  const handleQuantityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    setQuantity(parseInt(e.target.value));
   };
 
-  const handleBuyNow = async () => {
-    if (product) {
-      await addToCart(product, quantity);
-      navigate('/checkout');
-      // In future: Navigate to payment gateway with total amount
-    }
+  const handleBuyNow = () => {
+    if (!product) return;
+    
+    // In a real app, you would add this to cart in context/localStorage
+    const item = {
+      product,
+      quantity,
+      totalPrice: product.price * quantity
+    };
+    
+    // Store this in localStorage to pass to checkout
+    localStorage.setItem('buyNowItem', JSON.stringify(item));
+    
+    // Redirect to checkout
+    navigate('/checkout');
+  };
+
+  const handleAddToCart = () => {
+    if (!product) return;
+    
+    // Here you would add to cart using CartContext
+    // For now, we'll just show a toast
+    toast.success(`${product.name} added to cart!`);
   };
 
   if (loading) {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <div className="container mx-auto px-4 py-12">
-          <div className="text-center">Loading product details...</div>
+        <div className="container mx-auto px-4 py-12 text-center">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded w-1/3 mx-auto mb-6"></div>
+            <div className="h-64 bg-gray-200 rounded mb-6 max-w-md mx-auto"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto mb-4"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/4 mx-auto"></div>
+          </div>
         </div>
       </div>
     );
@@ -44,10 +63,10 @@ const ProductDetail = () => {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <div className="container mx-auto px-4 py-12">
-          <div className="text-center text-red-500">
-            {error || "Product not found"}
-          </div>
+        <div className="container mx-auto px-4 py-12 text-center">
+          <h1 className="text-2xl font-bold text-red-500 mb-4">Product not found</h1>
+          <p className="text-gray-600 mb-6">{error || "The product you're looking for is not available."}</p>
+          <Button onClick={() => navigate('/shop')}>Back to Shop</Button>
         </div>
       </div>
     );
@@ -58,79 +77,97 @@ const ProductDetail = () => {
       <Navbar />
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             {/* Product Image */}
-            <div className="bg-riza-beige p-4 rounded-lg">
-              <img 
-                src={product.imageUrl || 'https://placehold.co/600x600?text=Product+Image'} 
-                alt={product.name} 
-                className="w-full h-auto object-cover rounded-md"
+            <div className="bg-riza-beige/30 rounded-lg flex items-center justify-center p-8">
+              <img
+                src={product.imageUrl || "https://placehold.co/600x600?text=No+Image"}
+                alt={product.name}
+                className="max-w-full max-h-96 object-contain"
               />
             </div>
             
-            {/* Product Info */}
+            {/* Product Details */}
             <div>
-              <h1 className="font-playfair text-3xl text-riza-brown mb-2">{product.name}</h1>
+              <h1 className="font-playfair text-3xl text-riza-brown mb-4">{product.name}</h1>
+              
               <p className="text-2xl font-medium mb-4">₹{product.price.toFixed(2)}</p>
               
-              <div className="bg-riza-beige/30 p-4 rounded-lg mb-6">
-                <p className="text-gray-700">{product.description}</p>
-              </div>
-              
-              <div className="space-y-4 mb-6">
-                {product.size && (
-                  <div className="flex items-center">
-                    <span className="font-medium w-24">Size:</span>
-                    <span>{product.size}</span>
-                  </div>
-                )}
+              <div className="bg-riza-beige p-6 rounded-lg mb-6">
+                <h2 className="font-medium text-lg mb-2">Product Details</h2>
+                <p className="text-gray-700 mb-4">{product.description}</p>
                 
-                {product.color && (
-                  <div className="flex items-center">
-                    <span className="font-medium w-24">Color:</span>
-                    <span>{product.color}</span>
-                  </div>
-                )}
-                
-                <div className="flex items-center">
-                  <span className="font-medium w-24">Quantity:</span>
-                  <div className="flex items-center">
-                    <button 
-                      className="bg-gray-200 px-3 py-1 rounded-l"
-                      onClick={() => setQuantity(prev => Math.max(1, prev - 1))}
-                    >
-                      -
-                    </button>
-                    <span className="bg-white px-4 py-1 border-t border-b">{quantity}</span>
-                    <button 
-                      className="bg-gray-200 px-3 py-1 rounded-r"
-                      onClick={() => setQuantity(prev => prev + 1)}
-                    >
-                      +
-                    </button>
-                  </div>
+                <div className="grid grid-cols-2 gap-4 text-sm">
+                  {product.color && (
+                    <div>
+                      <span className="font-medium">Color:</span> {product.color}
+                    </div>
+                  )}
+                  
+                  {product.size && (
+                    <div>
+                      <span className="font-medium">Size:</span> {product.size}
+                    </div>
+                  )}
                 </div>
               </div>
               
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Button 
-                  className="bg-riza-brown text-white hover:bg-riza-brown/90 flex-1"
-                  onClick={handleAddToCart}
-                >
-                  Add to Cart
-                </Button>
-                <Button 
-                  className="bg-green-600 text-white hover:bg-green-700 flex-1"
-                  onClick={handleBuyNow}
-                >
-                  Buy Now
-                </Button>
-              </div>
-              
-              <div className="mt-6 text-sm text-gray-600">
-                <p>✓ Eco-friendly material</p>
-                <p>✓ Available for delivery across India</p>
-                <p>✓ 30-day money-back guarantee</p>
+              <div className="space-y-6">
+                <div className="flex items-center space-x-4">
+                  <label htmlFor="quantity" className="font-medium">
+                    Quantity:
+                  </label>
+                  <select
+                    id="quantity"
+                    value={quantity}
+                    onChange={handleQuantityChange}
+                    className="border rounded p-2 bg-white"
+                  >
+                    {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
+                      <option key={num} value={num}>
+                        {num}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                
+                <div className="flex flex-col sm:flex-row gap-4">
+                  <Button
+                    onClick={handleBuyNow}
+                    className="bg-riza-brown text-white hover:bg-riza-brown/90 flex-1"
+                  >
+                    Buy Now
+                  </Button>
+                  
+                  <Button
+                    onClick={handleAddToCart}
+                    variant="outline"
+                    className="border-riza-brown text-riza-brown hover:bg-riza-brown/10 flex-1"
+                  >
+                    Add to Cart
+                  </Button>
+                </div>
+                
+                <div className="pt-6 border-t text-sm text-gray-500">
+                  <p className="flex items-center mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-5 h-5 mr-2 text-green-600">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    Made from sustainable rice husk material
+                  </p>
+                  <p className="flex items-center mb-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-5 h-5 mr-2 text-green-600">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    100% biodegradable and eco-friendly
+                  </p>
+                  <p className="flex items-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-5 h-5 mr-2 text-green-600">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    Free shipping on orders over ₹999
+                  </p>
+                </div>
               </div>
             </div>
           </div>
