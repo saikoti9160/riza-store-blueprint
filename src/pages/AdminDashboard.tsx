@@ -1,42 +1,200 @@
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Navbar } from '@/components/Navbar';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { db, sampleOrders, sampleProducts, initializeDatabase } from '@/lib/firebase';
+import { toast } from 'sonner';
 
 const AdminDashboard = () => {
   const { currentUser } = useAuth();
+  const [orders, setOrders] = useState(sampleOrders);
+  const [products, setProducts] = useState(sampleProducts);
+  const [isLoading, setIsLoading] = useState(false);
   
   // This is a simple placeholder - in a real app, you would check if the user has admin privileges
   const isAdmin = currentUser?.email === "admin@rizastore.com"; // Example admin check
+  
+  useEffect(() => {
+    // Initialize the database with sample data if needed
+    const setup = async () => {
+      await initializeDatabase();
+      // In a real app, you would fetch real orders and products from Firestore here
+    };
+    
+    if (isAdmin) {
+      setup();
+    }
+  }, [isAdmin]);
   
   if (!currentUser || !isAdmin) {
     return <Navigate to="/signin" replace />;
   }
 
+  const handleStatusUpdate = async (orderId: string, newStatus: string) => {
+    setIsLoading(true);
+    try {
+      // In a real app, you would update the order status in Firestore
+      // await updateDoc(doc(db, "orders", orderId), { status: newStatus });
+      
+      // For now, just update the local state
+      setOrders(orders.map(order => 
+        order.id === orderId ? { ...order, status: newStatus } : order
+      ));
+      
+      toast.success(`Order ${orderId} status updated to ${newStatus}`);
+    } catch (error) {
+      console.error("Error updating order status:", error);
+      toast.error("Failed to update order status");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleInitializeData = async () => {
+    setIsLoading(true);
+    try {
+      const result = await initializeDatabase();
+      if (result) {
+        toast.success("Sample data added to database successfully!");
+      }
+    } catch (error) {
+      console.error("Error initializing data:", error);
+      toast.error("Failed to initialize data");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
       <div className="container mx-auto px-4 py-12">
-        <h1 className="font-playfair text-3xl text-riza-brown mb-6">Admin Dashboard</h1>
-        
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-riza-beige p-6 rounded-lg shadow">
-            <h2 className="font-medium text-xl mb-4">Manage Products</h2>
-            <p className="text-gray-600 mb-4">Add, edit, or remove products from your store.</p>
-            <button className="bg-riza-brown text-white px-4 py-2 rounded hover:bg-opacity-90">
-              Product Management
-            </button>
-          </div>
-          
-          <div className="bg-riza-beige p-6 rounded-lg shadow">
-            <h2 className="font-medium text-xl mb-4">Manage Orders</h2>
-            <p className="text-gray-600 mb-4">View and update the status of customer orders.</p>
-            <button className="bg-riza-brown text-white px-4 py-2 rounded hover:bg-opacity-90">
-              Order Management
-            </button>
-          </div>
+        <div className="flex justify-between items-center mb-6">
+          <h1 className="font-playfair text-3xl text-riza-brown">Admin Dashboard</h1>
+          <Button 
+            onClick={handleInitializeData}
+            disabled={isLoading}
+            variant="outline"
+            className="border-riza-brown text-riza-brown"
+          >
+            {isLoading ? "Processing..." : "Initialize Sample Data"}
+          </Button>
         </div>
+        
+        <Tabs defaultValue="orders" className="w-full">
+          <TabsList className="grid w-full md:w-[400px] grid-cols-2 mb-8">
+            <TabsTrigger value="orders">Orders Management</TabsTrigger>
+            <TabsTrigger value="products">Products Management</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="orders">
+            <Card>
+              <CardHeader>
+                <CardTitle>Order Management</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="bg-riza-beige">
+                        <th className="border px-4 py-2 text-left">Order ID</th>
+                        <th className="border px-4 py-2 text-left">Date</th>
+                        <th className="border px-4 py-2 text-left">Customer</th>
+                        <th className="border px-4 py-2 text-left">Total</th>
+                        <th className="border px-4 py-2 text-left">Status</th>
+                        <th className="border px-4 py-2 text-left">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {orders.map((order) => (
+                        <tr key={order.id} className="hover:bg-gray-50">
+                          <td className="border px-4 py-2">{order.id}</td>
+                          <td className="border px-4 py-2">{new Date(order.createdAt).toLocaleDateString()}</td>
+                          <td className="border px-4 py-2">{order.userId}</td>
+                          <td className="border px-4 py-2">₹{order.total.toFixed(2)}</td>
+                          <td className="border px-4 py-2">
+                            <span className={`px-2 py-1 rounded text-sm ${
+                              order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                              order.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
+                              order.status === 'delivered' ? 'bg-green-100 text-green-800' :
+                              'bg-gray-100 text-gray-800'
+                            }`}>
+                              {order.status}
+                            </span>
+                          </td>
+                          <td className="border px-4 py-2">
+                            <div className="flex space-x-2">
+                              <select 
+                                className="border rounded px-2 py-1 text-sm"
+                                value={order.status}
+                                onChange={(e) => handleStatusUpdate(order.id, e.target.value)}
+                                disabled={isLoading}
+                              >
+                                <option value="pending">Pending</option>
+                                <option value="processing">Processing</option>
+                                <option value="shipped">Shipped</option>
+                                <option value="delivered">Delivered</option>
+                                <option value="cancelled">Cancelled</option>
+                              </select>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="products">
+            <Card>
+              <CardHeader>
+                <CardTitle>Product Management</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="overflow-x-auto">
+                  <table className="w-full border-collapse">
+                    <thead>
+                      <tr className="bg-riza-beige">
+                        <th className="border px-4 py-2 text-left">Product ID</th>
+                        <th className="border px-4 py-2 text-left">Name</th>
+                        <th className="border px-4 py-2 text-left">Price (₹)</th>
+                        <th className="border px-4 py-2 text-left">Size</th>
+                        <th className="border px-4 py-2 text-left">Color</th>
+                        <th className="border px-4 py-2 text-left">Featured</th>
+                        <th className="border px-4 py-2 text-left">Actions</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {products.map((product) => (
+                        <tr key={product.id} className="hover:bg-gray-50">
+                          <td className="border px-4 py-2">{product.id}</td>
+                          <td className="border px-4 py-2">{product.name}</td>
+                          <td className="border px-4 py-2">{product.price.toFixed(2)}</td>
+                          <td className="border px-4 py-2">{product.size || '-'}</td>
+                          <td className="border px-4 py-2">{product.color || '-'}</td>
+                          <td className="border px-4 py-2">{product.featured ? 'Yes' : 'No'}</td>
+                          <td className="border px-4 py-2">
+                            <div className="flex space-x-2">
+                              <Button variant="outline" size="sm">Edit</Button>
+                              <Button variant="destructive" size="sm">Delete</Button>
+                            </div>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
