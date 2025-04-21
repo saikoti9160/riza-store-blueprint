@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
@@ -35,10 +34,19 @@ const AdminDashboard = () => {
       const ordersCollection = collection(db, "orders");
       const ordersSnapshot = await getDocs(ordersCollection);
       if (!ordersSnapshot.empty) {
-        const ordersList = ordersSnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
+        const ordersList = ordersSnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            userId: data.userId,
+            products: data.products,
+            total: data.total,
+            status: data.status,
+            createdAt: data.createdAt,
+            address: data.address,
+            paymentMethod: data.paymentMethod,
+          };
+        });
         setOrders(ordersList);
       }
       
@@ -46,10 +54,19 @@ const AdminDashboard = () => {
       const productsCollection = collection(db, "products");
       const productsSnapshot = await getDocs(productsCollection);
       if (!productsSnapshot.empty) {
-        const productsList = productsSnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        }));
+        const productsList = productsSnapshot.docs.map(doc => {
+          const data = doc.data();
+          return {
+            id: doc.id,
+            name: data.name,
+            price: data.price,
+            description: data.description,
+            imageUrl: data.imageUrl,
+            size: data.size,
+            color: data.color,
+            featured: data.featured
+          };
+        });
         setProducts(productsList);
       }
     } catch (error) {

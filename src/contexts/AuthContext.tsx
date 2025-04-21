@@ -1,4 +1,3 @@
-
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { 
   User, 
@@ -21,6 +20,7 @@ type AuthContextType = {
   loading: boolean;
   isAdmin: boolean;
   checkAdminStatus: (email: string) => Promise<boolean>;
+  checkIfAdminWithCurrentUser: () => Promise<boolean>;
 };
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -32,6 +32,27 @@ export const useAuth = () => {
   }
   return context;
 };
+
+/**
+ * Checks if the current logged-in user is an admin.
+ * Example usage: call this after user logs in.
+ */
+export async function checkIfAdminWithCurrentUser() {
+  const user = auth.currentUser;
+  if (!user) return false;
+  try {
+    const userRef = doc(db, "users", user.uid);
+    const userSnap = await getDoc(userRef);
+    if (userSnap.exists()) {
+      const data = userSnap.data();
+      return data.role === "admin";
+    }
+    return false;
+  } catch (error) {
+    console.error("Error checking admin (by currentUser):", error);
+    return false;
+  }
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<User | null>(null);
@@ -110,7 +131,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     googleSignIn,
     loading,
     isAdmin,
-    checkAdminStatus
+    checkAdminStatus,
+    checkIfAdminWithCurrentUser
   };
 
   return (
