@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -34,6 +33,8 @@ interface Product {
   size?: string;
   color?: string;
   featured: boolean;
+  createdBy: string;
+  createdAt: string;
 }
 
 const AdminProducts = () => {
@@ -60,16 +61,14 @@ const AdminProducts = () => {
       setIsLoading(true);
       const productsCollection = collection(db, "products");
       const productsSnapshot = await getDocs(productsCollection);
-      if (!productsSnapshot.empty) {
-        const productsList = productsSnapshot.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        })) as Product[];
-        setProducts(productsList);
-      }
+      const productsList = productsSnapshot.docs.map(doc => ({
+        id: doc.id,
+        ...doc.data()
+      })) as Product[];
+      setProducts(productsList);
     } catch (error) {
       console.error("Error fetching products:", error);
-      toast.error("Failed to fetch products");
+      toast.error("Failed to fetch products. Please check your permissions.");
     } finally {
       setIsLoading(false);
     }
@@ -104,6 +103,11 @@ const AdminProducts = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!currentUser) {
+      toast.error("You must be logged in to manage products");
+      return;
+    }
+
     try {
       setIsLoading(true);
       const productData = {
@@ -113,15 +117,16 @@ const AdminProducts = () => {
         imageUrl: formData.imageUrl,
         size: formData.size,
         color: formData.color,
-        featured: formData.featured
+        featured: formData.featured,
+        createdBy: currentUser.uid,
+        createdAt: new Date().toISOString()
       };
 
       if (editingProduct) {
-        // Update existing product
-        await updateDoc(doc(db, "products", editingProduct.id), productData);
+        const productRef = doc(db, "products", editingProduct.id);
+        await updateDoc(productRef, productData);
         toast.success("Product updated successfully");
       } else {
-        // Create new product
         await addDoc(collection(db, "products"), productData);
         toast.success("Product created successfully");
       }
@@ -130,7 +135,7 @@ const AdminProducts = () => {
       fetchProducts();
     } catch (error) {
       console.error("Error saving product:", error);
-      toast.error("Failed to save product");
+      toast.error("Failed to save product. Please check your permissions.");
     } finally {
       setIsLoading(false);
     }
@@ -312,4 +317,3 @@ const AdminProducts = () => {
 };
 
 export default AdminProducts;
-
