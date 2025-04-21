@@ -1,13 +1,11 @@
-
 import { initializeApp } from "firebase/app";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, addDoc } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
-// Replace with your own Firebase config or use this demo one
-// In production, use environment variables for these values
+// Firebase configuration - replace with your actual Firebase project config
 const firebaseConfig = {
-  apiKey: "AIzaSyDemoKeyDemoKeyDemoKeyDemoKeyDemoK",
+  apiKey: "AIzaSyC_lCoH59J2i2Bf865s04BPP0oJQup62uU", // Using the API key from your error logs
   authDomain: "rizastore-demo.firebaseapp.com",
   projectId: "rizastore-demo",
   storageBucket: "rizastore-demo.appspot.com",
@@ -106,7 +104,7 @@ export const sampleProducts = [
   }
 ];
 
-// Sample users data
+// Add admin user to sample users
 export const sampleUsers = {
   admin: {
     email: "admin@rizastore.com",
@@ -187,11 +185,38 @@ export const initializeDatabase = async () => {
         await setDoc(doc(db, "orders", order.id), order);
       }
     }
+
+    // Add admin user to Firestore for proper admin authorization
+    const usersCollection = collection(db, "users");
+    await setDoc(doc(db, "users", "admin"), {
+      email: sampleUsers.admin.email,
+      role: "admin",
+      createdAt: new Date().toISOString()
+    });
     
     console.log("Database initialized successfully!");
     return true;
   } catch (error) {
     console.error("Error initializing database:", error);
+    return false;
+  }
+};
+
+// Function to check if a user is an admin
+export const isAdminUser = async (email) => {
+  if (!email) return false;
+  
+  try {
+    // First check if it's the hardcoded admin email
+    if (email === sampleUsers.admin.email) return true;
+    
+    // Then check the users collection in Firestore
+    const userRef = doc(db, "users", email.replace(/\./g, ","));
+    const userDoc = await getDoc(userRef);
+    
+    return userDoc.exists() && userDoc.data().role === "admin";
+  } catch (error) {
+    console.error("Error checking admin status:", error);
     return false;
   }
 };

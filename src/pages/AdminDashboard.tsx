@@ -6,42 +6,87 @@ import { Navbar } from '@/components/Navbar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
+import { collection, getDocs, doc, updateDoc, getDoc } from 'firebase/firestore';
 import { db, sampleOrders, sampleProducts, initializeDatabase } from '@/lib/firebase';
 import { toast } from 'sonner';
 
 const AdminDashboard = () => {
-  const { currentUser } = useAuth();
+  const { currentUser, isAdmin } = useAuth();
   const [orders, setOrders] = useState(sampleOrders);
   const [products, setProducts] = useState(sampleProducts);
   const [isLoading, setIsLoading] = useState(false);
-  
-  // This is a simple placeholder - in a real app, you would check if the user has admin privileges
-  const isAdmin = currentUser?.email === "admin@rizastore.com"; // Example admin check
   
   useEffect(() => {
     // Initialize the database with sample data if needed
     const setup = async () => {
       await initializeDatabase();
-      // In a real app, you would fetch real orders and products from Firestore here
+      // Fetch real orders and products from Firestore
+      fetchOrdersAndProducts();
     };
     
-    if (isAdmin) {
+    if (currentUser && isAdmin) {
       setup();
     }
-  }, [isAdmin]);
+  }, [currentUser, isAdmin]);
   
-  if (!currentUser || !isAdmin) {
+  const fetchOrdersAndProducts = async () => {
+    try {
+      // Fetch orders
+      const ordersCollection = collection(db, "orders");
+      const ordersSnapshot = await getDocs(ordersCollection);
+      if (!ordersSnapshot.empty) {
+        const ordersList = ordersSnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setOrders(ordersList);
+      }
+      
+      // Fetch products
+      const productsCollection = collection(db, "products");
+      const productsSnapshot = await getDocs(productsCollection);
+      if (!productsSnapshot.empty) {
+        const productsList = productsSnapshot.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        }));
+        setProducts(productsList);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      toast.error("Failed to fetch data from the database");
+    }
+  };
+  
+  if (!currentUser) {
     return <Navigate to="/signin" replace />;
+  }
+  
+  if (!isAdmin) {
+    return (
+      <div className="min-h-screen bg-white">
+        <Navbar />
+        <div className="container mx-auto px-4 py-12 text-center">
+          <h1 className="font-playfair text-3xl text-riza-brown mb-6">Access Denied</h1>
+          <p className="text-lg mb-6">You don't have permission to access the admin dashboard.</p>
+          <p className="mb-6">Please sign in with an admin account.</p>
+          <div className="flex justify-center">
+            <Button onClick={() => window.location.href = '/signin'} className="bg-riza-brown text-white">
+              Go to Sign In
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
   }
 
   const handleStatusUpdate = async (orderId: string, newStatus: string) => {
     setIsLoading(true);
     try {
-      // In a real app, you would update the order status in Firestore
-      // await updateDoc(doc(db, "orders", orderId), { status: newStatus });
+      // Update the order status in Firestore
+      await updateDoc(doc(db, "orders", orderId), { status: newStatus });
       
-      // For now, just update the local state
+      // Update the local state
       setOrders(orders.map(order => 
         order.id === orderId ? { ...order, status: newStatus } : order
       ));
