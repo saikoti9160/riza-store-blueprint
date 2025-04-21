@@ -4,15 +4,15 @@ import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { getFirestore, collection, doc, setDoc, getDocs, deleteDoc, addDoc } from "firebase/firestore";
 import { getStorage } from "firebase/storage";
 
-// Replace with your own Firebase config or use this demo one
 // In production, use environment variables for these values
 const firebaseConfig = {
-  apiKey: "AIzaSyDemoKeyDemoKeyDemoKeyDemoKeyDemoK",
-  authDomain: "rizastore-demo.firebaseapp.com",
-  projectId: "rizastore-demo",
-  storageBucket: "rizastore-demo.appspot.com",
-  messagingSenderId: "123456789012",
-  appId: "1:123456789012:web:abcdef1234567890abcdef"
+  apiKey: "AIzaSyC_lCoH59J2i2Bf865s04BPP0oJQup62uU",
+  authDomain: "rizastore-845af.firebaseapp.com",
+  projectId: "rizastore-845af",
+  storageBucket: "rizastore-845af.firebasestorage.app",
+  messagingSenderId: "272978017925",
+  appId: "1:272978017925:web:106c2474095cebfe6df3ec",
+  measurementId: "G-8WML4EL82Q"
 };
 
 // Initialize Firebase
