@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import AdminDashboardStats from '@/components/AdminDashboardStats';
@@ -7,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { collection, getDocs } from 'firebase/firestore';
 import { db, initializeDatabase } from '@/lib/firebase';
 import { toast } from 'sonner';
+import { Package } from 'lucide-react';
 
 const AdminDashboard = () => {
   const [orders, setOrders] = useState([]);

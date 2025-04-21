@@ -8,8 +8,8 @@ import {
   Truck, 
   TrendingUp
 } from 'lucide-react';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { ChartContainer } from '@/components/ui/chart';
+import { Bar, BarChart, XAxis, YAxis, Tooltip as RechartsTooltip } from 'recharts';
 
 interface StatCardProps {
   title: string;
@@ -109,9 +109,12 @@ const AdminDashboardStats = ({ orders }) => {
               <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
               <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `₹${value}`} />
               <Bar dataKey="total" fill="#9b87f5" radius={[4, 4, 0, 0]} />
-              <ChartTooltip>
-                <ChartTooltipContent />
-              </ChartTooltip>
+              <RechartsTooltip
+                cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }}
+                contentStyle={{ background: '#fff', border: '1px solid #ccc', borderRadius: '4px', padding: '8px' }}
+                labelFormatter={(label) => `Day: ${label}`}
+                formatter={(value: number) => [`₹${value}`, 'Revenue']}
+              />
             </BarChart>
           </ChartContainer>
         </CardContent>

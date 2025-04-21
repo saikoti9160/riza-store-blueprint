@@ -2,8 +2,8 @@
 import React from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
-import { Line, LineChart, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import { ChartContainer } from '@/components/ui/chart';
+import { Line, LineChart, XAxis, YAxis, Tooltip as RechartsTooltip } from 'recharts';
 
 const AdminAnalytics = () => {
   const data = [
@@ -34,9 +34,15 @@ const AdminAnalytics = () => {
               <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
               <Line type="monotone" dataKey="revenue" stroke="#9b87f5" strokeWidth={2} />
               <Line type="monotone" dataKey="orders" stroke="#1EAEDB" strokeWidth={2} />
-              <ChartTooltip>
-                <ChartTooltipContent />
-              </ChartTooltip>
+              <RechartsTooltip
+                cursor={{ fill: 'rgba(0, 0, 0, 0.1)' }}
+                contentStyle={{ background: '#fff', border: '1px solid #ccc', borderRadius: '4px', padding: '8px' }}
+                labelFormatter={(label) => `Month: ${label}`}
+                formatter={(value: number, name: string) => [
+                  `${name === 'revenue' ? '₹' : ''}${value}`,
+                  name === 'revenue' ? 'Revenue' : 'Orders'
+                ]}
+              />
             </LineChart>
           </ChartContainer>
         </CardContent>
