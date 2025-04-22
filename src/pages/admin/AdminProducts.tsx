@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { useAuth } from '@/contexts/AuthContext';
@@ -8,7 +9,7 @@ import { collection, getDocs, doc, updateDoc, deleteDoc, addDoc } from 'firebase
 import { db, storage } from '@/lib/firebase';
 import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { toast } from 'sonner';
-import { Plus, Pencil, Trash, Search, Image, ColorPicker, Square } from 'lucide-react';
+import { Plus, Pencil, Trash, Search, Image, PaintBucket, Square } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
