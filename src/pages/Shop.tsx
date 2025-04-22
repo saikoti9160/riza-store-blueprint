@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
@@ -15,7 +14,6 @@ const Shop = () => {
   const [sizeFilters, setSizeFilters] = useState<string[]>([]);
   const [sortOrder, setSortOrder] = useState<string>('default');
   
-  // Extract unique colors and sizes for filters
   const colors = [...new Set(products.map(product => product.color).filter(Boolean))];
   const sizes = [...new Set(products.map(product => product.size).filter(Boolean))];
   
@@ -35,18 +33,14 @@ const Shop = () => {
     );
   };
   
-  // Apply filters and sorting
   const filteredProducts = products
     .filter(product => {
-      // Price filter
       if (priceFilter === 'under20' && product.price >= 20) return false;
       if (priceFilter === '20to40' && (product.price < 20 || product.price > 40)) return false;
       if (priceFilter === 'over40' && product.price <= 40) return false;
       
-      // Color filter
       if (colorFilters.length > 0 && (!product.color || !colorFilters.includes(product.color))) return false;
       
-      // Size filter
       if (sizeFilters.length > 0 && (!product.size || !sizeFilters.includes(product.size))) return false;
       
       return true;
@@ -54,7 +48,6 @@ const Shop = () => {
     .sort((a, b) => {
       if (sortOrder === 'priceLowToHigh') return a.price - b.price;
       if (sortOrder === 'priceHighToLow') return b.price - a.price;
-      // Default or 'newest' - would need a timestamp in the product data for proper sorting
       return 0;
     });
 
@@ -65,12 +58,10 @@ const Shop = () => {
         <h1 className="font-playfair text-3xl md:text-4xl text-riza-brown mb-8">Shop Our Collection</h1>
         
         <div className="flex flex-col md:flex-row gap-8">
-          {/* Filters Sidebar */}
           <div className="w-full md:w-1/4">
             <div className="bg-riza-beige p-6 rounded-lg">
               <h2 className="font-playfair text-xl text-riza-brown mb-4">Filters</h2>
               
-              {/* Price Filter */}
               <div className="mb-6">
                 <h3 className="font-medium mb-2">Price Range</h3>
                 <div className="space-y-2">
@@ -121,51 +112,43 @@ const Shop = () => {
                 </div>
               </div>
               
-              {/* Size Filter */}
-              {sizes.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="font-medium mb-2">Size</h3>
-                  <div className="space-y-2">
-                    {sizes.map((size, index) => (
-                      <div key={index} className="flex items-center">
-                        <Checkbox 
-                          id={`size-${size}`}
-                          checked={sizeFilters.includes(size)}
-                          onCheckedChange={() => toggleSizeFilter(size)}
-                          className="mr-2"
-                        />
-                        <Label htmlFor={`size-${size}`}>{size}</Label>
-                      </div>
-                    ))}
-                  </div>
+              <div className="mb-6">
+                <h3 className="font-medium mb-2">Size</h3>
+                <div className="space-y-2">
+                  {sizes.map((size, index) => (
+                    <div key={index} className="flex items-center">
+                      <Checkbox 
+                        id={`size-${size}`}
+                        checked={sizeFilters.includes(size)}
+                        onCheckedChange={() => toggleSizeFilter(size)}
+                        className="mr-2"
+                      />
+                      <Label htmlFor={`size-${size}`}>{size}</Label>
+                    </div>
+                  ))}
                 </div>
-              )}
+              </div>
               
-              {/* Color Filter */}
-              {colors.length > 0 && (
-                <div className="mb-6">
-                  <h3 className="font-medium mb-2">Color</h3>
-                  <div className="space-y-2">
-                    {colors.map((color, index) => (
-                      <div key={index} className="flex items-center">
-                        <Checkbox 
-                          id={`color-${color}`}
-                          checked={colorFilters.includes(color)}
-                          onCheckedChange={() => toggleColorFilter(color)}
-                          className="mr-2"
-                        />
-                        <Label htmlFor={`color-${color}`}>{color}</Label>
-                      </div>
-                    ))}
-                  </div>
+              <div className="mb-6">
+                <h3 className="font-medium mb-2">Color</h3>
+                <div className="space-y-2">
+                  {colors.map((color, index) => (
+                    <div key={index} className="flex items-center">
+                      <Checkbox 
+                        id={`color-${color}`}
+                        checked={colorFilters.includes(color)}
+                        onCheckedChange={() => toggleColorFilter(color)}
+                        className="mr-2"
+                      />
+                      <Label htmlFor={`color-${color}`}>{color}</Label>
+                    </div>
+                  ))}
                 </div>
-              )}
+              </div>
             </div>
           </div>
           
-          {/* Products Grid */}
           <div className="w-full md:w-3/4">
-            {/* Sort Controls */}
             <div className="flex justify-between items-center mb-6">
               <p className="text-sm text-gray-600">
                 Showing {filteredProducts.length} products
@@ -198,7 +181,7 @@ const Shop = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {filteredProducts.map((product) => (
                   <Link to={`/product/${product.id}`} key={product.id}>
-                    <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow">
+                    <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow transform hover:-translate-y-1 duration-200">
                       <div className="aspect-w-1 aspect-h-1 w-full">
                         <img
                           src={product.imageUrl || 'https://placehold.co/400x400?text=Product+Image'}
@@ -219,7 +202,7 @@ const Shop = () => {
                         )}
                       </CardContent>
                       <CardFooter className="p-4 pt-0 flex justify-between items-center">
-                        <span className="font-medium">${product.price.toFixed(2)}</span>
+                        <span className="font-medium">₹{product.price.toFixed(2)}</span>
                         <Button variant="ghost" className="text-riza-brown">
                           View Details
                         </Button>
