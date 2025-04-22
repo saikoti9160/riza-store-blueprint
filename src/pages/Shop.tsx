@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
@@ -13,36 +14,37 @@ const Shop = () => {
   const [colorFilters, setColorFilters] = useState<string[]>([]);
   const [sizeFilters, setSizeFilters] = useState<string[]>([]);
   const [sortOrder, setSortOrder] = useState<string>('default');
-  
+
+  // Collect sizes and colors available dynamically from your sampleProducts
   const colors = [...new Set(products.map(product => product.color).filter(Boolean))];
   const sizes = [...new Set(products.map(product => product.size).filter(Boolean))];
-  
+
   const toggleColorFilter = (color: string) => {
-    setColorFilters(prev => 
+    setColorFilters(prev =>
       prev.includes(color)
         ? prev.filter(c => c !== color)
         : [...prev, color]
     );
   };
-  
+
   const toggleSizeFilter = (size: string) => {
-    setSizeFilters(prev => 
+    setSizeFilters(prev =>
       prev.includes(size)
         ? prev.filter(s => s !== size)
         : [...prev, size]
     );
   };
-  
+
   const filteredProducts = products
     .filter(product => {
-      if (priceFilter === 'under20' && product.price >= 20) return false;
-      if (priceFilter === '20to40' && (product.price < 20 || product.price > 40)) return false;
-      if (priceFilter === 'over40' && product.price <= 40) return false;
-      
+      // Filters in INR-range only, but using numbers from your sampleProducts (prices already in INR)
+      if (priceFilter === 'under400' && product.price >= 400) return false;
+      if (priceFilter === '400to700' && (product.price < 400 || product.price > 700)) return false;
+      if (priceFilter === 'over700' && product.price <= 700) return false;
+
       if (colorFilters.length > 0 && (!product.color || !colorFilters.includes(product.color))) return false;
-      
       if (sizeFilters.length > 0 && (!product.size || !sizeFilters.includes(product.size))) return false;
-      
+
       return true;
     })
     .sort((a, b) => {
@@ -56,14 +58,14 @@ const Shop = () => {
       <Navbar />
       <div className="container mx-auto px-4 py-8">
         <h1 className="font-playfair text-3xl md:text-4xl text-riza-brown mb-8">Shop Our Collection</h1>
-        
+
         <div className="flex flex-col md:flex-row gap-8">
           <div className="w-full md:w-1/4">
             <div className="bg-riza-beige p-6 rounded-lg">
               <h2 className="font-playfair text-xl text-riza-brown mb-4">Filters</h2>
-              
+
               <div className="mb-6">
-                <h3 className="font-medium mb-2">Price Range</h3>
+                <h3 className="font-medium mb-2">Price Range (INR)</h3>
                 <div className="space-y-2">
                   <div className="flex items-center">
                     <input
@@ -79,45 +81,45 @@ const Shop = () => {
                   <div className="flex items-center">
                     <input
                       type="radio"
-                      id="priceUnder20"
+                      id="priceUnder400"
                       name="priceRange"
-                      checked={priceFilter === 'under20'}
-                      onChange={() => setPriceFilter('under20')}
+                      checked={priceFilter === 'under400'}
+                      onChange={() => setPriceFilter('under400')}
                       className="mr-2"
                     />
-                    <Label htmlFor="priceUnder20">Under $20</Label>
+                    <Label htmlFor="priceUnder400">Under ₹400</Label>
                   </div>
                   <div className="flex items-center">
                     <input
                       type="radio"
-                      id="price20to40"
+                      id="price400to700"
                       name="priceRange"
-                      checked={priceFilter === '20to40'}
-                      onChange={() => setPriceFilter('20to40')}
+                      checked={priceFilter === '400to700'}
+                      onChange={() => setPriceFilter('400to700')}
                       className="mr-2"
                     />
-                    <Label htmlFor="price20to40">$20 - $40</Label>
+                    <Label htmlFor="price400to700">₹400 - ₹700</Label>
                   </div>
                   <div className="flex items-center">
                     <input
                       type="radio"
-                      id="priceOver40"
+                      id="priceOver700"
                       name="priceRange"
-                      checked={priceFilter === 'over40'}
-                      onChange={() => setPriceFilter('over40')}
+                      checked={priceFilter === 'over700'}
+                      onChange={() => setPriceFilter('over700')}
                       className="mr-2"
                     />
-                    <Label htmlFor="priceOver40">Over $40</Label>
+                    <Label htmlFor="priceOver700">Over ₹700</Label>
                   </div>
                 </div>
               </div>
-              
+
               <div className="mb-6">
                 <h3 className="font-medium mb-2">Size</h3>
                 <div className="space-y-2">
                   {sizes.map((size, index) => (
                     <div key={index} className="flex items-center">
-                      <Checkbox 
+                      <Checkbox
                         id={`size-${size}`}
                         checked={sizeFilters.includes(size)}
                         onCheckedChange={() => toggleSizeFilter(size)}
@@ -128,13 +130,13 @@ const Shop = () => {
                   ))}
                 </div>
               </div>
-              
+
               <div className="mb-6">
                 <h3 className="font-medium mb-2">Color</h3>
                 <div className="space-y-2">
                   {colors.map((color, index) => (
                     <div key={index} className="flex items-center">
-                      <Checkbox 
+                      <Checkbox
                         id={`color-${color}`}
                         checked={colorFilters.includes(color)}
                         onCheckedChange={() => toggleColorFilter(color)}
@@ -147,13 +149,13 @@ const Shop = () => {
               </div>
             </div>
           </div>
-          
+
           <div className="w-full md:w-3/4">
             <div className="flex justify-between items-center mb-6">
               <p className="text-sm text-gray-600">
                 Showing {filteredProducts.length} products
               </p>
-              
+
               <div className="flex items-center">
                 <label htmlFor="sort" className="text-sm mr-2">Sort by:</label>
                 <select
@@ -168,7 +170,7 @@ const Shop = () => {
                 </select>
               </div>
             </div>
-            
+
             {loading ? (
               <div className="text-center py-12">Loading products...</div>
             ) : error ? (
