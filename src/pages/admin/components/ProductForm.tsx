@@ -1,6 +1,6 @@
 
 import React from "react";
-import { DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -34,57 +34,59 @@ const ProductForm: React.FC<ProductFormProps> = ({
   handleAddOrEditVariant, handleEditVariant, handleDeleteVariant,
   handleSubmit, isLoading
 }) => (
-  <DialogContent open={open} onOpenChange={onOpenChange}>
-    <DialogHeader>
-      <DialogTitle>{editingProduct ? 'Edit Product' : 'Add New Product'}</DialogTitle>
-    </DialogHeader>
-    <form onSubmit={handleSubmit} className="space-y-4">
-      <div>
-        <Label htmlFor="name">Product Name</Label>
-        <Input
-          id="name"
-          value={formData.name}
-          onChange={e => setFormData({ ...formData, name: e.target.value })}
-          required
+  <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent>
+      <DialogHeader>
+        <DialogTitle>{editingProduct ? 'Edit Product' : 'Add New Product'}</DialogTitle>
+      </DialogHeader>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <Label htmlFor="name">Product Name</Label>
+          <Input
+            id="name"
+            value={formData.name}
+            onChange={e => setFormData({ ...formData, name: e.target.value })}
+            required
+          />
+        </div>
+        <div>
+          <Label htmlFor="description">Description</Label>
+          <Input
+            id="description"
+            value={formData.description}
+            onChange={e => setFormData({ ...formData, description: e.target.value })}
+            required
+          />
+        </div>
+        <div className="flex items-center space-x-2">
+          <input
+            type="checkbox"
+            id="featured"
+            checked={formData.featured}
+            onChange={e => setFormData({ ...formData, featured: e.target.checked })}
+          />
+          <Label htmlFor="featured">Featured</Label>
+        </div>
+        <VariantForm
+          variants={variants}
+          variantForm={variantForm}
+          variantEditIndex={variantEditIndex}
+          setVariantForm={setVariantForm}
+          handleAddOrEditVariant={handleAddOrEditVariant}
+          handleEditVariant={handleEditVariant}
+          handleDeleteVariant={handleDeleteVariant}
         />
-      </div>
-      <div>
-        <Label htmlFor="description">Description</Label>
-        <Input
-          id="description"
-          value={formData.description}
-          onChange={e => setFormData({ ...formData, description: e.target.value })}
-          required
-        />
-      </div>
-      <div className="flex items-center space-x-2">
-        <input
-          type="checkbox"
-          id="featured"
-          checked={formData.featured}
-          onChange={e => setFormData({ ...formData, featured: e.target.checked })}
-        />
-        <Label htmlFor="featured">Featured</Label>
-      </div>
-      <VariantForm
-        variants={variants}
-        variantForm={variantForm}
-        variantEditIndex={variantEditIndex}
-        setVariantForm={setVariantForm}
-        handleAddOrEditVariant={handleAddOrEditVariant}
-        handleEditVariant={handleEditVariant}
-        handleDeleteVariant={handleDeleteVariant}
-      />
-      <DialogFooter>
-        <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
-          Cancel
-        </Button>
-        <Button type="submit" disabled={isLoading}>
-          {isLoading ? 'Saving...' : editingProduct ? 'Update Product' : 'Create Product'}
-        </Button>
-      </DialogFooter>
-    </form>
-  </DialogContent>
+        <DialogFooter>
+          <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
+            Cancel
+          </Button>
+          <Button type="submit" disabled={isLoading}>
+            {isLoading ? 'Saving...' : editingProduct ? 'Update Product' : 'Create Product'}
+          </Button>
+        </DialogFooter>
+      </form>
+    </DialogContent>
+  </Dialog>
 );
 
 export default ProductForm;
