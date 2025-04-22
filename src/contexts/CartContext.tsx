@@ -1,7 +1,8 @@
-
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useAuth } from "./AuthContext";
 import { toast } from "sonner";
+import { db } from "@/lib/firebase";
+import { doc, setDoc, getDoc, updateDoc, arrayUnion, arrayRemove } from "firebase/firestore";
 
 export interface Product {
   id: string;
@@ -65,12 +66,26 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     loadCart();
   }, [currentUser]);
 
-  // Save cart to localStorage
+  // Helper: persist cart actions to Firestore if user logged in
+  const persistCartInFirestore = async (newCart: CartItem[]) => {
+    if (!currentUser) return;
+    try {
+      const userDoc = doc(db, "users", currentUser.uid);
+      await setDoc(userDoc, { cart: newCart }, { merge: true });
+    } catch (error) {
+      console.error("Error syncing cart to Firestore:", error);
+    }
+  };
+
+  // Save cart to localStorage and Datastore
   const saveCart = async (newCart: CartItem[]) => {
     try {
       const cartKey = currentUser ? `cart_${currentUser.uid}` : "guestCart";
       localStorage.setItem(cartKey, JSON.stringify(newCart));
       setCart(newCart);
+      if (currentUser) {
+        await persistCartInFirestore(newCart);
+      }
     } catch (error) {
       console.error("Error saving cart:", error);
       toast.error("Failed to update cart. Please try again.");

@@ -26,6 +26,7 @@ import AdminPayments from "./pages/admin/AdminPayments";
 import AdminCustomers from "./pages/admin/AdminCustomers";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
+import WelcomePage from "./pages/WelcomePage";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -81,6 +82,7 @@ const AppRoutes = () => {
       <Route path="/refund-policy" element={<RefundPolicy />} />
       <Route path="/checkout" element={<Checkout />} />
       <Route path="/order-success" element={<OrderSuccess />} />
+      <Route path="/welcome" element={<ProtectedRoute><WelcomePage /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>
   );
