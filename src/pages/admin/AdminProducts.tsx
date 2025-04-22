@@ -119,6 +119,8 @@ const AdminProducts = () => {
 
   const handleAddOrEditVariant = async (e: React.FormEvent) => {
     e.preventDefault();
+    e.stopPropagation(); // Prevent event bubbling to parent form
+    
     let url = variantForm.imageUrl;
     if (variantForm.imageFile) {
       try {
@@ -361,7 +363,7 @@ const AdminProducts = () => {
                   </div>
                 ))}
               </div>
-              <form onSubmit={handleAddOrEditVariant} className="grid grid-cols-2 gap-2 items-center">
+              <div className="grid grid-cols-2 gap-2 items-center">
                 <div className="flex items-center">
                   <Label htmlFor="varColor" className="mr-1">Color</Label>
                   <Input id="varColor" value={variantForm.color} onChange={e => setVariantForm({ ...variantForm, color: e.target.value })} required minLength={1} maxLength={20} className="w-auto" />
@@ -390,11 +392,11 @@ const AdminProducts = () => {
                   )}
                 </div>
                 <div>
-                  <Button size="sm" className="mt-1" type="submit">
+                  <Button size="sm" className="mt-1" type="button" onClick={handleAddOrEditVariant}>
                     {variantEditIndex !== null ? "Update Variant" : "Add Variant"}
                   </Button>
                 </div>
-              </form>
+              </div>
             </div>
             <DialogFooter>
               <Button variant="outline" type="button" onClick={() => setIsDialogOpen(false)}>
