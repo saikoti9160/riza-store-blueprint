@@ -1,71 +1,96 @@
 
 import React from 'react';
 import { Navbar } from '@/components/Navbar';
+import { motion } from 'framer-motion';
 
 const BrandPage = () => {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-b from-white to-riza-beige">
       <Navbar />
       
-      <div className="container mx-auto px-4 py-12">
-        <h1 className="font-playfair text-4xl md:text-5xl text-center text-riza-brown mb-12">
-          Our Brand Story
-        </h1>
+      <div className="container mx-auto px-4 py-16">
+        <motion.h1 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="font-playfair text-5xl md:text-6xl text-center text-riza-brown mb-16 leading-tight"
+        >
+          Crafting Eco-Friendly <br />
+          <span className="text-riza-green">Elegance</span>
+        </motion.h1>
         
-        <div className="max-w-4xl mx-auto space-y-12">
-          <section>
-            <h2 className="font-playfair text-2xl md:text-3xl text-riza-brown mb-4">
-              Our Mission
-            </h2>
-            <p className="text-gray-700 leading-relaxed">
-              At RizaStore, we're dedicated to creating sustainable, beautiful products that enhance
-              your daily rituals while treading lightly on our planet. Our mission is to transform
-              agricultural waste into elegant, functional pieces that bring joy to your home and
-              contribute to environmental health.
-            </p>
-          </section>
+        <div className="max-w-4xl mx-auto space-y-24">
+          <motion.section 
+            initial={{ opacity: 0, x: -50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-col md:flex-row items-center gap-8"
+          >
+            <div className="md:w-1/2">
+              <h2 className="font-playfair text-3xl md:text-4xl text-riza-brown mb-6">
+                Our Mission
+              </h2>
+              <p className="text-gray-700 leading-relaxed text-lg">
+                At RizaStore, we're dedicated to creating sustainable, beautiful products that enhance
+                your daily rituals while treading lightly on our planet. Our mission is to transform
+                agricultural waste into elegant, functional pieces that bring joy to your home and
+                contribute to environmental health.
+              </p>
+            </div>
+            <div className="md:w-1/2 bg-white p-8 rounded-2xl shadow-lg">
+              <img 
+                src="https://placehold.co/600x400/riza-beige/white?text=Sustainable+Materials" 
+                alt="Sustainable Materials"
+                className="rounded-lg w-full"
+              />
+            </div>
+          </motion.section>
           
-          <section>
-            <h2 className="font-playfair text-2xl md:text-3xl text-riza-brown mb-4">
-              Why Rice Husk?
-            </h2>
-            <p className="text-gray-700 leading-relaxed mb-4">
-              Rice husk is an agricultural by-product that's often discarded or burned, creating
-              pollution. By repurposing this material into our mugs, we're preventing waste and
-              reducing our carbon footprint. Rice husk is naturally durable, heat-resistant, and
-              biodegradable—making it the perfect material for our eco-conscious products.
-            </p>
-            <p className="text-gray-700 leading-relaxed">
-              Each year, millions of tons of rice husks are generated globally. By using this
-              abundant resource, we're creating a closed-loop system that benefits farmers, consumers,
-              and the environment.
-            </p>
-          </section>
+          <motion.section 
+            initial={{ opacity: 0, x: 50 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            className="flex flex-col md:flex-row-reverse items-center gap-8"
+          >
+            <div className="md:w-1/2">
+              <h2 className="font-playfair text-3xl md:text-4xl text-riza-brown mb-6">
+                Why Rice Husk?
+              </h2>
+              <p className="text-gray-700 leading-relaxed text-lg mb-4">
+                Rice husk is an agricultural by-product that's often discarded or burned, creating
+                pollution. By repurposing this material into our mugs, we're preventing waste and
+                reducing our carbon footprint.
+              </p>
+              <p className="text-gray-700 leading-relaxed text-lg">
+                Each year, millions of tons of rice husks are generated globally. By using this
+                abundant resource, we're creating a closed-loop system that benefits farmers, consumers,
+                and the environment.
+              </p>
+            </div>
+            <div className="md:w-1/2 bg-white p-8 rounded-2xl shadow-lg">
+              <img 
+                src="https://placehold.co/600x400/riza-green/white?text=Rice+Husk+Process" 
+                alt="Rice Husk Process"
+                className="rounded-lg w-full"
+              />
+            </div>
+          </motion.section>
           
-          <section>
-            <h2 className="font-playfair text-2xl md:text-3xl text-riza-brown mb-4">
-              Sustainable Craftsmanship
-            </h2>
-            <p className="text-gray-700 leading-relaxed">
-              Every mug in our collection is thoughtfully designed and crafted by skilled artisans.
-              We prioritize fair labor practices and work closely with local communities to preserve
-              traditional crafting techniques while incorporating modern, sustainable materials. The
-              result is a product that's not only beautiful and functional but also tells a story of
-              environmental stewardship and social responsibility.
-            </p>
-          </section>
-          
-          <section>
-            <h2 className="font-playfair text-2xl md:text-3xl text-riza-brown mb-4">
+          <motion.section 
+            initial={{ opacity: 0, y: 50 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center bg-white p-12 rounded-2xl shadow-lg"
+          >
+            <h2 className="font-playfair text-3xl md:text-4xl text-riza-brown mb-8">
               Our Promise
             </h2>
-            <p className="text-gray-700 leading-relaxed">
+            <p className="text-gray-700 leading-relaxed text-lg max-w-2xl mx-auto">
               When you choose RizaStore, you're choosing more than just a mug—you're joining a
               movement toward more mindful consumption. We promise to continue innovating in
               sustainable materials, maintaining high-quality craftsmanship, and being transparent
-              about our processes. Together, we can make a difference, one sip at a time.
+              about our processes.
             </p>
-          </section>
+          </motion.section>
         </div>
       </div>
     </div>
