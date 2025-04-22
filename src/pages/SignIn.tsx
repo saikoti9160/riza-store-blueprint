@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -7,35 +6,47 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
+import { useEffect } from 'react';
 
 const SignIn = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const { login, googleSignIn, setUserRole } = useAuth();
+  const { login, googleSignIn, setUserRole, isAdmin } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (isAdmin) {
+      navigate('/admin', { replace: true });
+    } else if (localStorage.getItem('userRole') === 'user') {
+      navigate('/welcome', { replace: true });
+    }
+  }, [isAdmin, navigate]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!email || !password) {
       toast.error('Please enter both email and password');
       return;
     }
-    
+
     try {
       setIsLoading(true);
       await login(email, password);
-      
+
       // Manual role assignment for demonstration purposes
       if (email === 'admin@example.com') {
         setUserRole('admin');
+        toast.success('Signed in successfully!');
+        navigate('/admin', { replace: true });
+        return;
       } else {
         setUserRole('user');
+        toast.success('Signed in successfully!');
+        navigate('/welcome', { replace: true });
+        return;
       }
-      
-      toast.success('Signed in successfully!');
-      navigate('/');
     } catch (error) {
       console.error('Sign in error:', error);
       toast.error('Failed to sign in. Please check your credentials.');
@@ -49,7 +60,7 @@ const SignIn = () => {
       setIsLoading(true);
       await googleSignIn();
       toast.success('Signed in with Google successfully!');
-      navigate('/');
+      navigate('/welcome', { replace: true });
     } catch (error) {
       console.error('Google sign in error:', error);
       toast.error('Failed to sign in with Google.');

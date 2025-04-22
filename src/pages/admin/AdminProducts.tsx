@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { useAuth } from '@/contexts/AuthContext';
@@ -5,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { collection, getDocs, doc, updateDoc, deleteDoc, addDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db, storage } from '@/lib/firebase';
+import { ref, uploadBytes, getDownloadURL } from "firebase/storage";
 import { toast } from 'sonner';
-import { Package, Plus, Pencil, Trash, Search } from 'lucide-react';
+import { Plus, Pencil, Trash, Search, Image, PaintBucket, Square } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
@@ -25,17 +27,21 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+interface ProductVariant {
+  color: string;
+  size: string;
+  price: number;
+  stock: number;
+  imageUrl?: string;
+}
 interface Product {
   id: string;
   name: string;
-  price: number;
   description: string;
-  imageUrl: string;
-  size?: string;
-  color?: string;
   featured: boolean;
   createdBy: string;
   createdAt: string;
+  variants: ProductVariant[];
 }
 
 const AdminProducts = () => {
@@ -46,13 +52,26 @@ const AdminProducts = () => {
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [formData, setFormData] = useState({
     name: '',
-    price: '',
     description: '',
-    imageUrl: '',
-    size: '',
-    color: '',
     featured: false
   });
+  const [variants, setVariants] = useState<ProductVariant[]>([]);
+  const [variantForm, setVariantForm] = useState({
+    color: '',
+    size: '',
+    price: '',
+    stock: '',
+    imageFile: null as File | null,
+    imageUrl: ''
+  });
+  const [variantEditIndex, setVariantEditIndex] = useState<number | null>(null);
+
+  const resetForms = () => {
+    setFormData({ name: '', description: '', featured: false });
+    setVariants([]);
+    setVariantForm({ color: '', size: '', price: '', stock: '', imageFile: null, imageUrl: '' });
+    setVariantEditIndex(null);
+  };
 
   useEffect(() => {
     fetchProducts();
@@ -70,7 +89,7 @@ const AdminProducts = () => {
       setProducts(productsList);
     } catch (error) {
       console.error("Error fetching products:", error);
-      toast.error("Failed to fetch products. Please check your permissions.");
+      toast.error("Failed to fetch products.");
     } finally {
       setIsLoading(false);
     }
@@ -81,78 +100,118 @@ const AdminProducts = () => {
       setEditingProduct(product);
       setFormData({
         name: product.name,
-        price: product.price.toString(),
         description: product.description,
-        imageUrl: product.imageUrl,
-        size: product.size || '',
-        color: product.color || '',
         featured: product.featured
       });
+      setVariants(product.variants);
     } else {
       setEditingProduct(null);
-      setFormData({
-        name: '',
-        price: '',
-        description: '',
-        imageUrl: '',
-        size: '',
-        color: '',
-        featured: false
-      });
+      resetForms();
     }
     setIsDialogOpen(true);
+  };
+
+  const uploadImage = async (file: File) => {
+    const imgRef = ref(storage, `product-images/${Date.now()}-${file.name}`);
+    await uploadBytes(imgRef, file);
+    return getDownloadURL(imgRef);
+  };
+
+  const handleAddOrEditVariant = async (e: React.FormEvent) => {
+    e.preventDefault();
+    let url = variantForm.imageUrl;
+    if (variantForm.imageFile) {
+      try {
+        url = await uploadImage(variantForm.imageFile);
+      } catch (error) {
+        toast.error("Image upload failed.");
+        return;
+      }
+    }
+    const newVariant: ProductVariant = {
+      color: variantForm.color,
+      size: variantForm.size,
+      price: Number(variantForm.price),
+      stock: Number(variantForm.stock),
+      imageUrl: url
+    };
+    if (variantEditIndex !== null) {
+      setVariants(
+        variants.map((v, i) => (i === variantEditIndex ? newVariant : v))
+      );
+    } else {
+      setVariants([...variants, newVariant]);
+    }
+    setVariantForm({ color: '', size: '', price: '', stock: '', imageFile: null, imageUrl: '' });
+    setVariantEditIndex(null);
+  };
+
+  const handleEditVariant = (index: number) => {
+    const v = variants[index];
+    setVariantForm({
+      color: v.color || '',
+      size: v.size || '',
+      price: (v.price || '').toString(),
+      stock: (v.stock || '').toString(),
+      imageFile: null,
+      imageUrl: v.imageUrl || ''
+    });
+    setVariantEditIndex(index);
+  };
+
+  const handleDeleteVariant = (index: number) => {
+    setVariants(variants.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentUser) {
-      toast.error("You must be logged in to manage products");
+      toast.error("You must be logged in");
       return;
     }
-
+    if (!formData.name || !formData.description || variants.length === 0) {
+      toast.error("Fill out all fields and add at least one variant");
+      return;
+    }
     try {
       setIsLoading(true);
-      const productData = {
+      const productData: Omit<Product, "id"> = {
         name: formData.name,
-        price: Number(formData.price),
         description: formData.description,
-        imageUrl: formData.imageUrl,
-        size: formData.size,
-        color: formData.color,
         featured: formData.featured,
         createdBy: currentUser.uid,
-        createdAt: new Date().toISOString()
+        createdAt: new Date().toISOString(),
+        variants
       };
-
       if (editingProduct) {
         const productRef = doc(db, "products", editingProduct.id);
         await updateDoc(productRef, productData);
-        toast.success("Product updated successfully");
+        toast.success("Product updated");
       } else {
         await addDoc(collection(db, "products"), productData);
-        toast.success("Product created successfully");
+        toast.success("Product created");
       }
-
       setIsDialogOpen(false);
+      resetForms();
       fetchProducts();
     } catch (error) {
-      console.error("Error saving product:", error);
-      toast.error("Failed to save product. Please check your permissions.");
+      console.error("Save product failed:", error);
+      toast.error("Failed to save product.");
     } finally {
       setIsLoading(false);
     }
   };
 
   const handleDelete = async (productId: string) => {
-    if (window.confirm("Are you sure you want to delete this product?")) {
+    if (window.confirm("Are you sure?")) {
       try {
         setIsLoading(true);
         await deleteDoc(doc(db, "products", productId));
-        toast.success("Product deleted successfully");
+        toast.success("Product deleted");
         fetchProducts();
       } catch (error) {
-        console.error("Error deleting product:", error);
-        toast.error("Failed to delete product");
+        console.error("Delete failed:", error);
+        toast.error("Delete failed");
       } finally {
         setIsLoading(false);
       }
@@ -201,24 +260,34 @@ const AdminProducts = () => {
               {products.map((product) => (
                 <TableRow key={product.id}>
                   <TableCell>
-                    <div className="w-12 h-12 bg-gray-100 rounded flex items-center justify-center">
-                      {product.imageUrl ? (
-                        <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover rounded" />
+                    <div className="flex -space-x-1">
+                      {product.variants.length > 0 ? (
+                        product.variants.slice(0, 2).map((variant, i) => (
+                          <img key={i} src={variant.imageUrl || ''} alt="" className="w-9 h-9 rounded bg-gray-100 border object-cover" />
+                        ))
                       ) : (
-                        <Package className="h-5 w-5 text-gray-400" />
+                        <Image className="h-5 w-5 text-gray-400" />
                       )}
                     </div>
                   </TableCell>
                   <TableCell>
                     <div>
-                      <div className="font-medium">{product.name}</div>
+                      <span className="font-medium">{product.name}</span>
                       <div className="text-xs text-muted-foreground truncate max-w-xs">{product.description}</div>
                     </div>
                   </TableCell>
-                  <TableCell>₹{product.price.toFixed(2)}</TableCell>
-                  <TableCell>{product.size || '-'}</TableCell>
-                  <TableCell>{product.color || '-'}</TableCell>
-                  <TableCell>{product.featured ? 'Yes' : 'No'}</TableCell>
+                  <TableCell>
+                    {product.variants[0]?.price ? `₹${product.variants[0].price.toFixed(2)}` : '-'}
+                  </TableCell>
+                  <TableCell>
+                    {Array.from(new Set(product.variants.map(v => v.size))).join(', ')}
+                  </TableCell>
+                  <TableCell>
+                    {Array.from(new Set(product.variants.map(v => v.color))).join(', ')}
+                  </TableCell>
+                  <TableCell>
+                    {product.featured ? 'Yes' : 'No'}
+                  </TableCell>
                   <TableCell>
                     <div className="flex space-x-2">
                       <Button variant="outline" size="icon" onClick={() => handleOpenDialog(product)}>
@@ -247,17 +316,7 @@ const AdminProducts = () => {
               <Input
                 id="name"
                 value={formData.name}
-                onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                required
-              />
-            </div>
-            <div>
-              <Label htmlFor="price">Price</Label>
-              <Input
-                id="price"
-                type="number"
-                value={formData.price}
-                onChange={(e) => setFormData({ ...formData, price: e.target.value })}
+                onChange={e => setFormData({ ...formData, name: e.target.value })}
                 required
               />
             </div>
@@ -266,32 +325,8 @@ const AdminProducts = () => {
               <Input
                 id="description"
                 value={formData.description}
-                onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                onChange={e => setFormData({ ...formData, description: e.target.value })}
                 required
-              />
-            </div>
-            <div>
-              <Label htmlFor="imageUrl">Image URL</Label>
-              <Input
-                id="imageUrl"
-                value={formData.imageUrl}
-                onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label htmlFor="size">Size</Label>
-              <Input
-                id="size"
-                value={formData.size}
-                onChange={(e) => setFormData({ ...formData, size: e.target.value })}
-              />
-            </div>
-            <div>
-              <Label htmlFor="color">Color</Label>
-              <Input
-                id="color"
-                value={formData.color}
-                onChange={(e) => setFormData({ ...formData, color: e.target.value })}
               />
             </div>
             <div className="flex items-center space-x-2">
@@ -299,9 +334,67 @@ const AdminProducts = () => {
                 type="checkbox"
                 id="featured"
                 checked={formData.featured}
-                onChange={(e) => setFormData({ ...formData, featured: e.target.checked })}
+                onChange={e => setFormData({ ...formData, featured: e.target.checked })}
               />
-              <Label htmlFor="featured">Featured Product</Label>
+              <Label htmlFor="featured">Featured</Label>
+            </div>
+            <div className="py-3 border-t mt-2">
+              <h4 className="font-semibold mb-1">Variants (Color, Size, Price, Stock, Image)</h4>
+              <div className="space-y-2 mb-2">
+                {variants.length === 0 && (
+                  <span className="block text-xs text-muted-foreground">No variants yet.</span>
+                )}
+                {variants.map((v, i) => (
+                  <div key={i} className="flex items-center gap-2 border rounded px-2 py-1 bg-muted/30">
+                    <div className="flex gap-1 items-center">
+                      <Square style={{ color: v.color || "#bbb" }} className="w-6 h-6 border rounded" />
+                      <span className="font-medium capitalize">{v.color}</span>
+                      <span className="font-medium">{v.size}</span>
+                      <span className="text-xs opacity-60">₹{v.price}/ea</span>
+                      <span className="text-xs opacity-80">Stock: {v.stock}</span>
+                    </div>
+                    <div>
+                      <img src={v.imageUrl || ""} alt="" className="w-8 h-8 border rounded object-cover" />
+                    </div>
+                    <Button size="icon" variant="ghost" type="button" onClick={() => handleEditVariant(i)}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" type="button" onClick={() => handleDeleteVariant(i)}><Trash className="h-4 w-4" /></Button>
+                  </div>
+                ))}
+              </div>
+              <form onSubmit={handleAddOrEditVariant} className="grid grid-cols-2 gap-2 items-center">
+                <div className="flex items-center">
+                  <Label htmlFor="varColor" className="mr-1">Color</Label>
+                  <Input id="varColor" value={variantForm.color} onChange={e => setVariantForm({ ...variantForm, color: e.target.value })} required minLength={1} maxLength={20} className="w-auto" />
+                </div>
+                <div className="flex items-center">
+                  <Label htmlFor="varSize" className="mr-1">Size</Label>
+                  <Input id="varSize" value={variantForm.size} onChange={e => setVariantForm({ ...variantForm, size: e.target.value })} required minLength={1} maxLength={16} className="w-auto" />
+                </div>
+                <div className="flex items-center">
+                  <Label htmlFor="varPrice" className="mr-1">Price (INR)</Label>
+                  <Input id="varPrice" type="number" min="1" step="1" value={variantForm.price} onChange={e => setVariantForm({ ...variantForm, price: e.target.value })} required className="w-auto" />
+                </div>
+                <div className="flex items-center">
+                  <Label htmlFor="varStock" className="mr-1">Stock</Label>
+                  <Input id="varStock" type="number" min="0" step="1" value={variantForm.stock} onChange={e => setVariantForm({ ...variantForm, stock: e.target.value })} required className="w-auto" />
+                </div>
+                <div className="flex items-center">
+                  <Label className="mr-1" htmlFor="varImg">Image</Label>
+                  <Input id="varImg" type="file" accept="image/*"
+                    onChange={e => setVariantForm({
+                      ...variantForm,
+                      imageFile: e.target.files ? e.target.files[0] : null
+                    })} className="w-auto" />
+                  {variantForm.imageFile && (
+                    <span className="ml-1 text-xs text-muted-foreground">Selected: {variantForm.imageFile.name}</span>
+                  )}
+                </div>
+                <div>
+                  <Button size="sm" className="mt-1" type="submit">
+                    {variantEditIndex !== null ? "Update Variant" : "Add Variant"}
+                  </Button>
+                </div>
+              </form>
             </div>
             <DialogFooter>
               <Button variant="outline" type="button" onClick={() => setIsDialogOpen(false)}>

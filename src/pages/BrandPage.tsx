@@ -1,14 +1,36 @@
-
 import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { motion } from 'framer-motion';
 
 const BrandPage = () => {
+  const placeholderImages = [
+    'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86', // Low angle photography of trees
+    'https://images.unsplash.com/photo-1518495973542-4542c06a5843', // Sun light through green leaves
+    'https://images.unsplash.com/photo-1506744038136-46273834b3fb', // Body of water surrounded by trees
+    'https://images.unsplash.com/photo-1501854140801-50d01698950b' // Bird's eye view of green mountains
+  ];
+
   return (
-    <div className="min-h-screen bg-gradient-to-b from-white to-riza-beige">
+    <div className="min-h-screen bg-gradient-to-b from-white to-riza-beige relative">
       <Navbar />
       
-      <div className="container mx-auto px-4 py-16">
+      {/* Background Images */}
+      <div className="absolute inset-0 overflow-hidden opacity-10 z-0">
+        <div className="grid grid-cols-2 md:grid-cols-4 h-full">
+          {placeholderImages.map((image, index) => (
+            <div 
+              key={index} 
+              className="bg-cover bg-center"
+              style={{ 
+                backgroundImage: `url(${image})`,
+                filter: 'grayscale(100%) brightness(150%)'
+              }}
+            />
+          ))}
+        </div>
+      </div>
+      
+      <div className="container mx-auto px-4 py-16 relative z-10">
         <motion.h1 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
