@@ -4,6 +4,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import VariantForm, { ProductVariant } from "./VariantForm";
 
 interface ProductFormProps {
@@ -35,37 +37,38 @@ const ProductForm: React.FC<ProductFormProps> = ({
   handleSubmit, isLoading
 }) => (
   <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent>
+    <DialogContent className="max-w-3xl w-[95%] max-h-[90vh] overflow-y-auto">
       <DialogHeader>
-        <DialogTitle>{editingProduct ? 'Edit Product' : 'Add New Product'}</DialogTitle>
+        <DialogTitle className="text-xl">{editingProduct ? 'Edit Product' : 'Add New Product'}</DialogTitle>
       </DialogHeader>
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <Label htmlFor="name">Product Name</Label>
+        <div className="space-y-2">
+          <Label htmlFor="name" className="text-sm font-medium">Product Name</Label>
           <Input
             id="name"
             value={formData.name}
             onChange={e => setFormData({ ...formData, name: e.target.value })}
             required
+            className="w-full"
           />
         </div>
-        <div>
-          <Label htmlFor="description">Description</Label>
-          <Input
+        <div className="space-y-2">
+          <Label htmlFor="description" className="text-sm font-medium">Description</Label>
+          <Textarea
             id="description"
             value={formData.description}
             onChange={e => setFormData({ ...formData, description: e.target.value })}
             required
+            className="min-h-[100px] w-full"
           />
         </div>
         <div className="flex items-center space-x-2">
-          <input
-            type="checkbox"
+          <Checkbox
             id="featured"
             checked={formData.featured}
-            onChange={e => setFormData({ ...formData, featured: e.target.checked })}
+            onCheckedChange={(checked) => setFormData({ ...formData, featured: !!checked })}
           />
-          <Label htmlFor="featured">Featured</Label>
+          <Label htmlFor="featured" className="text-sm font-medium">Featured Product</Label>
         </div>
         <VariantForm
           variants={variants}
@@ -76,11 +79,11 @@ const ProductForm: React.FC<ProductFormProps> = ({
           handleEditVariant={handleEditVariant}
           handleDeleteVariant={handleDeleteVariant}
         />
-        <DialogFooter>
-          <Button variant="outline" type="button" onClick={() => onOpenChange(false)}>
+        <DialogFooter className="pt-4 sm:space-x-2">
+          <Button variant="outline" type="button" onClick={() => onOpenChange(false)} className="w-full sm:w-auto">
             Cancel
           </Button>
-          <Button type="submit" disabled={isLoading}>
+          <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
             {isLoading ? 'Saving...' : editingProduct ? 'Update Product' : 'Create Product'}
           </Button>
         </DialogFooter>

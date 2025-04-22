@@ -44,6 +44,7 @@ const AdminProducts = () => {
     imageUrl: ''
   });
   const [variantEditIndex, setVariantEditIndex] = useState<number | null>(null);
+  const [searchQuery, setSearchQuery] = useState('');
 
   const resetForms = () => {
     setFormData({ name: '', description: '', featured: false });
@@ -184,7 +185,7 @@ const AdminProducts = () => {
   };
 
   const handleDelete = async (productId: string) => {
-    if (window.confirm("Are you sure?")) {
+    if (window.confirm("Are you sure you want to delete this product?")) {
       try {
         setIsLoading(true);
         await deleteDoc(doc(db, "products", productId));
@@ -199,9 +200,16 @@ const AdminProducts = () => {
     }
   };
 
+  const filteredProducts = searchQuery 
+    ? products.filter(p => 
+        p.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
+        p.description.toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : products;
+
   return (
     <AdminLayout>
-      <div className="flex justify-between items-center mb-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
         <div>
           <h2 className="text-xl font-semibold">Products Management</h2>
           <p className="text-muted-foreground">Manage and update your product inventory</p>
@@ -212,16 +220,20 @@ const AdminProducts = () => {
         </Button>
       </div>
 
-      <div className="mb-4 flex gap-4">
-        <Input placeholder="Search products..." className="max-w-sm" />
-        <Button variant="outline">
-          <Search className="h-4 w-4 mr-2" />
-          Search
-        </Button>
+      <div className="mb-6">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input 
+            placeholder="Search products..." 
+            className="pl-9"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)} 
+          />
+        </div>
       </div>
 
       <ProductList
-        products={products}
+        products={filteredProducts}
         handleOpenDialog={handleOpenDialog}
         handleDelete={handleDelete}
       />
