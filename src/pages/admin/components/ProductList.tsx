@@ -45,7 +45,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, handleOpenDialog, h
             <TableRow key={product.id}>
               <TableCell>
                 <div className="flex -space-x-1">
-                  {product.variants.length > 0 ? (
+                  {product.variants && product.variants.length > 0 ? (
                     product.variants.slice(0, 2).map((variant, i) => (
                       <img key={i} src={variant.imageUrl || ''} alt="" className="w-9 h-9 rounded bg-gray-100 border object-cover" />
                     ))
@@ -61,13 +61,13 @@ const ProductList: React.FC<ProductListProps> = ({ products, handleOpenDialog, h
                 </div>
               </TableCell>
               <TableCell>
-                {product.variants[0]?.price ? `₹${product.variants[0].price.toFixed(2)}` : '-'}
+                {product.variants && product.variants[0]?.price ? `₹${product.variants[0].price.toFixed(2)}` : '-'}
               </TableCell>
               <TableCell>
-                {Array.from(new Set(product.variants.map(v => v.size))).join(', ')}
+                {product.variants ? Array.from(new Set(product.variants.map(v => v.size))).join(', ') : '-'}
               </TableCell>
               <TableCell>
-                {Array.from(new Set(product.variants.map(v => v.color))).join(', ')}
+                {product.variants ? Array.from(new Set(product.variants.map(v => v.color))).join(', ') : '-'}
               </TableCell>
               <TableCell>
                 {product.featured ? 'Yes' : 'No'}
