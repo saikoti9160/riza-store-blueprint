@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
@@ -7,6 +6,7 @@ import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import { X } from 'lucide-react';
 
 const Shop = () => {
   const { products, loading, error } = useProducts();
@@ -15,7 +15,6 @@ const Shop = () => {
   const [sizeFilters, setSizeFilters] = useState<string[]>([]);
   const [sortOrder, setSortOrder] = useState<string>('default');
 
-  // Collect sizes and colors available dynamically from your sampleProducts
   const colors = [...new Set(products.map(product => product.color).filter(Boolean))];
   const sizes = [...new Set(products.map(product => product.size).filter(Boolean))];
 
@@ -35,9 +34,15 @@ const Shop = () => {
     );
   };
 
+  const clearFilters = () => {
+    setPriceFilter('all');
+    setColorFilters([]);
+    setSizeFilters([]);
+    setSortOrder('default');
+  };
+
   const filteredProducts = products
     .filter(product => {
-      // Filters in INR-range only, but using numbers from your sampleProducts (prices already in INR)
       if (priceFilter === 'under400' && product.price >= 400) return false;
       if (priceFilter === '400to700' && (product.price < 400 || product.price > 700)) return false;
       if (priceFilter === 'over700' && product.price <= 700) return false;
@@ -56,13 +61,26 @@ const Shop = () => {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-4 pt-20 py-8">
         <h1 className="font-playfair text-3xl md:text-4xl text-riza-brown mb-8">Shop Our Collection</h1>
 
         <div className="flex flex-col md:flex-row gap-8">
           <div className="w-full md:w-1/4">
             <div className="bg-riza-beige p-6 rounded-lg">
-              <h2 className="font-playfair text-xl text-riza-brown mb-4">Filters</h2>
+              <div className="flex items-center justify-between mb-4">
+                <h2 className="font-playfair text-xl text-riza-brown">Filters</h2>
+                {(colorFilters.length > 0 || sizeFilters.length > 0 || priceFilter !== 'all') && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={clearFilters}
+                    className="text-sm text-riza-brown hover:bg-riza-brown/10"
+                  >
+                    <X className="h-4 w-4 mr-1" />
+                    Clear All
+                  </Button>
+                )}
+              </div>
 
               <div className="mb-6">
                 <h3 className="font-medium mb-2">Price Range (INR)</h3>

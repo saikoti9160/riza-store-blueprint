@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { useProduct } from '@/hooks/useProducts';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
+import { ArrowLeft } from 'lucide-react';
 
 const ProductDetail = () => {
   const { productId } = useParams<{ productId: string }>();
@@ -47,7 +48,7 @@ const ProductDetail = () => {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <div className="container mx-auto px-4 py-12 text-center">
+        <div className="container mx-auto px-4 pt-20 py-12 text-center">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-1/3 mx-auto mb-6"></div>
             <div className="h-64 bg-gray-200 rounded mb-6 max-w-md mx-auto"></div>
@@ -63,7 +64,7 @@ const ProductDetail = () => {
     return (
       <div className="min-h-screen bg-white">
         <Navbar />
-        <div className="container mx-auto px-4 py-12 text-center">
+        <div className="container mx-auto px-4 pt-20 py-12 text-center">
           <h1 className="text-2xl font-bold text-red-500 mb-4">Product not found</h1>
           <p className="text-gray-600 mb-6">{error || "The product you're looking for is not available."}</p>
           <Button onClick={() => navigate('/shop')}>Back to Shop</Button>
@@ -75,8 +76,17 @@ const ProductDetail = () => {
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 pt-20 py-12">
         <div className="max-w-6xl mx-auto">
+          <Button 
+            variant="ghost" 
+            className="mb-6 hover:bg-riza-brown/10"
+            onClick={() => navigate('/shop')}
+          >
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Products
+          </Button>
+          
           <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
             {/* Product Image */}
             <div className="bg-riza-beige/30 rounded-lg flex items-center justify-center p-8">
