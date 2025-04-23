@@ -1,10 +1,11 @@
-
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { useFeaturedProducts } from "@/hooks/useProducts";
+import { Award, BadgeCheck, Circle, Medal } from "lucide-react";
+import { motion } from "framer-motion";
 
 const Index = () => {
   const { products: featuredProducts, loading, error } = useFeaturedProducts(4);
@@ -64,6 +65,187 @@ const Index = () => {
           </Link>
         </div>
       </div>
+      
+      {/* Brand Values Section */}
+      <section className="bg-white py-24">
+        <div className="container mx-auto px-4">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="font-playfair text-4xl text-riza-brown mb-16 text-center"
+          >
+            Why Choose RizaStore?
+          </motion.h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[
+              {
+                icon: <BadgeCheck className="w-12 h-12 text-riza-brown" />,
+                title: "Eco-Friendly",
+                description: "Made from 100% sustainable rice husk materials"
+              },
+              {
+                icon: <Award className="w-12 h-12 text-riza-brown" />,
+                title: "Premium Quality",
+                description: "Expertly crafted for durability and style"
+              },
+              {
+                icon: <Medal className="w-12 h-12 text-riza-brown" />,
+                title: "Unique Design",
+                description: "Each piece tells a story of sustainability"
+              },
+              {
+                icon: <Circle className="w-12 h-12 text-riza-brown" />,
+                title: "Zero Waste",
+                description: "Supporting circular economy practices"
+              }
+            ].map((item, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.2 }}
+                className="text-center p-6 rounded-lg hover:bg-riza-beige/50 transition-colors"
+              >
+                <div className="mb-4 flex justify-center">{item.icon}</div>
+                <h3 className="text-xl font-medium text-riza-brown mb-2">{item.title}</h3>
+                <p className="text-riza-brown/70">{item.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+      
+      {/* Impact Section */}
+      <section className="bg-gradient-to-b from-white to-riza-beige py-24">
+        <div className="container mx-auto px-4">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+            <motion.div
+              initial={{ opacity: 0, x: -50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="space-y-6"
+            >
+              <h2 className="font-playfair text-4xl text-riza-brown mb-6">
+                Making a Difference, <br />One Mug at a Time
+              </h2>
+              <p className="text-lg text-riza-brown/80 leading-relaxed">
+                Every RizaStore mug represents our commitment to sustainability. By choosing
+                our products, you're helping reduce agricultural waste and supporting
+                eco-friendly manufacturing practices.
+              </p>
+              <div className="grid grid-cols-2 gap-8 pt-8">
+                <div>
+                  <h3 className="text-3xl font-bold text-riza-brown mb-2">10,000+</h3>
+                  <p className="text-riza-brown/70">Rice Husks Recycled</p>
+                </div>
+                <div>
+                  <h3 className="text-3xl font-bold text-riza-brown mb-2">5,000+</h3>
+                  <p className="text-riza-brown/70">Happy Customers</p>
+                </div>
+              </div>
+            </motion.div>
+            <motion.div
+              initial={{ opacity: 0, x: 50 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true }}
+              className="relative"
+            >
+              <div className="aspect-square rounded-full bg-riza-brown/10 p-8">
+                <img
+                  src="https://placehold.co/600x600?text=Sustainable+Impact"
+                  alt="Sustainable Impact"
+                  className="rounded-full object-cover w-full h-full"
+                />
+              </div>
+              <div className="absolute -bottom-8 -right-8 bg-white p-6 rounded-lg shadow-xl">
+                <p className="text-riza-brown font-medium">
+                  "Transforming waste into wonderful products"
+                </p>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </section>
+      
+      {/* Process Section */}
+      <section className="bg-white py-24">
+        <div className="container mx-auto px-4">
+          <motion.h2
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="font-playfair text-4xl text-riza-brown mb-16 text-center"
+          >
+            Our Sustainable Process
+          </motion.h2>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                step: "01",
+                title: "Collection",
+                description: "We gather rice husks from local farmers"
+              },
+              {
+                step: "02",
+                title: "Transformation",
+                description: "Converting waste into eco-friendly material"
+              },
+              {
+                step: "03",
+                title: "Creation",
+                description: "Crafting beautiful, sustainable mugs"
+              }
+            ].map((item, index) => (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: index * 0.2 }}
+                className="relative p-8 rounded-lg bg-gradient-to-b from-riza-beige to-white"
+              >
+                <span className="text-6xl font-bold text-riza-brown/10 absolute top-4 right-4">
+                  {item.step}
+                </span>
+                <h3 className="text-xl font-medium text-riza-brown mb-4">{item.title}</h3>
+                <p className="text-riza-brown/70">{item.description}</p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+      
+      {/* Newsletter Section */}
+      <section className="bg-riza-brown py-24">
+        <div className="container mx-auto px-4">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="max-w-2xl mx-auto text-center"
+          >
+            <h2 className="font-playfair text-4xl text-white mb-6">
+              Join Our Sustainable Journey
+            </h2>
+            <p className="text-white/80 mb-8">
+              Subscribe to our newsletter and be the first to know about new products,
+              special offers, and sustainability tips.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <input
+                type="email"
+                placeholder="Enter your email"
+                className="px-6 py-3 rounded-full bg-white/10 text-white placeholder:text-white/60 border border-white/20 focus:outline-none focus:border-white/40"
+              />
+              <Button className="bg-white text-riza-brown hover:bg-white/90 px-8 rounded-full">
+                Subscribe
+              </Button>
+            </div>
+          </motion.div>
+        </div>
+      </section>
       
       {/* About Section */}
       <div className="bg-gradient-to-b from-riza-beige to-white py-24">
