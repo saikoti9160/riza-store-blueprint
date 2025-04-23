@@ -16,7 +16,9 @@ const Index = () => {
       
       {/* Featured Products Section */}
       <div className="container mx-auto px-4 py-16">
-        <h2 className="font-playfair text-3xl text-riza-brown mb-8 text-center">Featured Products</h2>
+        <h2 className="font-playfair text-4xl text-riza-brown mb-12 text-center">
+          Featured Products
+        </h2>
         
         {loading ? (
           <div className="text-center py-8">Loading featured products...</div>
@@ -28,12 +30,12 @@ const Index = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {featuredProducts.map((product) => (
               <Link to={`/product/${product.id}`} key={product.id}>
-                <Card className="h-full overflow-hidden hover:shadow-lg transition-shadow">
-                  <div className="aspect-w-1 aspect-h-1 w-full">
+                <Card className="h-full overflow-hidden hover:shadow-lg transition-all duration-300 group">
+                  <div className="aspect-w-1 aspect-h-1 w-full overflow-hidden">
                     <img
                       src={product.imageUrl || 'https://placehold.co/400x400?text=Product+Image'}
                       alt={product.name}
-                      className="object-cover w-full h-full"
+                      className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-300"
                     />
                   </div>
                   <CardContent className="p-4">
@@ -43,8 +45,8 @@ const Index = () => {
                     </p>
                   </CardContent>
                   <CardFooter className="p-4 pt-0 flex justify-between items-center">
-                    <span className="font-medium">${product.price.toFixed(2)}</span>
-                    <Button variant="ghost" className="text-riza-brown">
+                    <span className="font-medium">₹{product.price.toFixed(2)}</span>
+                    <Button variant="ghost" className="text-riza-brown group-hover:bg-riza-brown/10">
                       View Details
                     </Button>
                   </CardFooter>
@@ -54,9 +56,9 @@ const Index = () => {
           </div>
         )}
         
-        <div className="text-center mt-12">
+        <div className="text-center mt-16">
           <Link to="/shop">
-            <Button className="bg-riza-brown text-white hover:bg-riza-brown/90">
+            <Button className="bg-riza-brown text-white hover:bg-riza-brown/90 px-8 py-6 text-lg rounded-full">
               View All Products
             </Button>
           </Link>
@@ -64,18 +66,21 @@ const Index = () => {
       </div>
       
       {/* About Section */}
-      <div className="bg-riza-beige py-16">
+      <div className="bg-gradient-to-b from-riza-beige to-white py-24">
         <div className="container mx-auto px-4">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="font-playfair text-3xl text-riza-brown mb-6">Our Story</h2>
-            <p className="text-lg text-riza-brown/80 mb-8">
+            <h2 className="font-playfair text-4xl text-riza-brown mb-8">Our Story</h2>
+            <p className="text-lg text-riza-brown/80 mb-12 leading-relaxed">
               At RizaStore, we believe in the power of sustainable living. Our journey began with a simple idea:
               to transform agricultural waste into beautiful, functional products for everyday use.
               Each mug in our collection is crafted with care from rice husk, a by-product of rice production
               that would otherwise be discarded.
             </p>
             <Link to="/brand">
-              <Button variant="outline" className="border-riza-brown text-riza-brown hover:bg-riza-brown/10">
+              <Button 
+                variant="outline" 
+                className="border-2 border-riza-brown text-riza-brown hover:bg-riza-brown/10 px-8 py-6 text-lg rounded-full"
+              >
                 Learn More About Us
               </Button>
             </Link>
