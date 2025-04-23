@@ -151,7 +151,7 @@ const AdminDashboard = () => {
                       </div>
                       <span className="font-medium">{product.name}</span>
                     </div>
-                    <span className="font-medium">₹{product.price.toFixed(2)}</span>
+                    <span className="font-medium">₹{product.price?.toFixed(2)}</span>
                   </div>
                 ))}
               </div>
