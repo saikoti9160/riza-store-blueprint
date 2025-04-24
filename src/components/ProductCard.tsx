@@ -18,7 +18,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
     e.stopPropagation();
     const cartProduct = {
       ...product,
-      imageUrl: product.thumbnailUrl // Map thumbnailUrl to imageUrl for cart compatibility
+      imageUrl: product.thumbnailUrl, // Map thumbnailUrl to imageUrl for cart compatibility
+      price: product.price || product.basePrice // Ensure price is always set
     };
     addToCart(cartProduct, 1);
   };
@@ -51,7 +52,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           <p className="text-sm text-gray-500 mb-2 line-clamp-2">{product.description}</p>
           
           <div className="flex justify-between items-center">
-            <span className="text-riza-brown font-semibold">₹{product.basePrice.toFixed(2)}</span>
+            <span className="text-riza-brown font-semibold">₹{(product.price || product.basePrice).toFixed(2)}</span>
             
             <Button
               size="sm"
