@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
@@ -25,6 +26,7 @@ const ProductDetail = () => {
     
     const cartProduct = {
       ...product,
+      imageUrl: product.imageUrl || product.thumbnailUrl, // Ensure imageUrl is always set
       price: product.price || product.basePrice
     };
     
@@ -38,6 +40,7 @@ const ProductDetail = () => {
     
     const cartProduct = {
       ...product,
+      imageUrl: product.imageUrl || product.thumbnailUrl, // Ensure imageUrl is always set
       price: product.price || product.basePrice
     };
     
