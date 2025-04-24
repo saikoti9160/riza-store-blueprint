@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell } from '@/components/ui/table';
 import { Edit, Trash, AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
-import { ProductVariant } from './ProductStepper';
+import { ProductVariant } from '@/types';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 
 interface VariantsFormProps {

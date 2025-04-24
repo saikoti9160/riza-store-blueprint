@@ -11,13 +11,14 @@ import { toast } from 'sonner';
 import { Plus, Search } from "lucide-react";
 import ProductList from "./components/ProductList";
 import ProductStepper from "./components/ProductStepper";
+import { Product } from "@/types";
 
 const AdminProducts = () => {
   const { currentUser } = useAuth();
-  const [products, setProducts] = useState([]);
+  const [products, setProducts] = useState<Product[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState(null);
+  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
@@ -32,7 +33,7 @@ const AdminProducts = () => {
       const productsList = productsSnapshot.docs.map(doc => ({
         id: doc.id,
         ...doc.data()
-      }));
+      })) as Product[];
       setProducts(productsList);
     } catch (error) {
       console.error("Error fetching products:", error);
@@ -42,12 +43,12 @@ const AdminProducts = () => {
     }
   };
 
-  const handleOpenDialog = (product) => {
-    setEditingProduct(product || null);
+  const handleOpenDialog = (product: Product | null) => {
+    setEditingProduct(product);
     setIsDialogOpen(true);
   };
 
-  const handleDelete = async (productId) => {
+  const handleDelete = async (productId: string) => {
     if (window.confirm("Are you sure you want to delete this product?")) {
       try {
         setIsLoading(true);
@@ -104,8 +105,8 @@ const AdminProducts = () => {
       <ProductList
         products={filteredProducts}
         isLoading={isLoading}
-        handleOpenDialog={handleOpenDialog}
-        handleDelete={handleDelete}
+        onEditProduct={handleOpenDialog}
+        onDeleteProduct={handleDelete}
       />
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>

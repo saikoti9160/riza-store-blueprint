@@ -23,16 +23,26 @@ const ProductDetail = () => {
   const handleBuyNow = async () => {
     if (!product) return;
     
+    const cartProduct = {
+      ...product,
+      price: product.price || product.basePrice
+    };
+    
     // First add to cart then redirect to checkout
-    await addToCart(product, quantity);
+    await addToCart(cartProduct, quantity);
     navigate('/checkout');
   };
 
   const handleAddToCart = async () => {
     if (!product) return;
     
+    const cartProduct = {
+      ...product,
+      price: product.price || product.basePrice
+    };
+    
     // Add to cart using CartContext
-    await addToCart(product, quantity);
+    await addToCart(cartProduct, quantity);
   };
 
   if (loading) {
@@ -82,7 +92,7 @@ const ProductDetail = () => {
             {/* Product Image */}
             <div className="bg-riza-beige/30 rounded-lg flex items-center justify-center p-8">
               <img
-                src={product?.imageUrl || "https://placehold.co/600x600?text=No+Image"}
+                src={product?.imageUrl || product?.thumbnailUrl || "https://placehold.co/600x600?text=No+Image"}
                 alt={product?.name}
                 className="max-w-full max-h-96 object-contain"
               />
@@ -92,7 +102,7 @@ const ProductDetail = () => {
             <div>
               <h1 className="font-playfair text-3xl text-riza-brown mb-4">{product?.name}</h1>
               
-              <p className="text-2xl font-medium mb-4">₹{product?.price.toFixed(2)}</p>
+              <p className="text-2xl font-medium mb-4">₹{((product?.price || product?.basePrice) || 0).toFixed(2)}</p>
               
               <div className="bg-riza-beige p-6 rounded-lg mb-6">
                 <h2 className="font-medium text-lg mb-2">Product Details</h2>
