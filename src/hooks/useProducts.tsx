@@ -14,10 +14,24 @@ export const useProducts = () => {
       try {
         const productsRef = collection(db, "products");
         const productsSnap = await getDocs(productsRef);
-        const productsData = productsSnap.docs.map(doc => ({
-          id: doc.id,
-          ...doc.data()
-        })) as Product[];
+        const productsData = productsSnap.docs.map(doc => {
+          const data = doc.data();
+          // Ensure all required fields have values
+          return {
+            id: doc.id,
+            name: data.name || 'Unnamed Product',
+            description: data.description || '',
+            category: data.category || 'clothing',
+            basePrice: data.basePrice || 0,
+            thumbnailUrl: data.thumbnailUrl || '',
+            featured: data.featured || false,
+            createdAt: data.createdAt || new Date().toISOString(),
+            variants: data.variants || [],
+            price: data.price || data.basePrice || 0,
+            imageUrl: data.imageUrl || data.thumbnailUrl || '',
+            ...data
+          };
+        }) as Product[];
         
         setProducts(productsData);
         setLoading(false);
@@ -46,7 +60,22 @@ export const useProduct = (productId: string) => {
         const productSnap = await getDoc(productRef);
         
         if (productSnap.exists()) {
-          setProduct({ id: productSnap.id, ...productSnap.data() } as Product);
+          const data = productSnap.data();
+          // Ensure all required fields have values
+          setProduct({
+            id: productSnap.id,
+            name: data.name || 'Unnamed Product',
+            description: data.description || '',
+            category: data.category || 'clothing',
+            basePrice: data.basePrice || 0,
+            thumbnailUrl: data.thumbnailUrl || '',
+            featured: data.featured || false,
+            createdAt: data.createdAt || new Date().toISOString(),
+            variants: data.variants || [],
+            price: data.price || data.basePrice || 0,
+            imageUrl: data.imageUrl || data.thumbnailUrl || '',
+            ...data
+          } as Product);
         } else {
           setError("Product not found");
         }
@@ -78,10 +107,24 @@ export const useFeaturedProducts = (count: number = 4) => {
         const featuredQuery = query(productsRef, where("featured", "==", true));
         const productsSnap = await getDocs(featuredQuery);
         const productsData = productsSnap.docs
-          .map(doc => ({
-            id: doc.id,
-            ...doc.data()
-          })) as Product[];
+          .map(doc => {
+            const data = doc.data();
+            // Ensure all required fields have values
+            return {
+              id: doc.id,
+              name: data.name || 'Unnamed Product',
+              description: data.description || '',
+              category: data.category || 'clothing',
+              basePrice: data.basePrice || 0,
+              thumbnailUrl: data.thumbnailUrl || '',
+              featured: data.featured || false,
+              createdAt: data.createdAt || new Date().toISOString(),
+              variants: data.variants || [],
+              price: data.price || data.basePrice || 0,
+              imageUrl: data.imageUrl || data.thumbnailUrl || '',
+              ...data
+            };
+          }) as Product[];
         
         setProducts(productsData.slice(0, count));
         setLoading(false);
