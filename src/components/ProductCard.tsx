@@ -4,15 +4,7 @@ import { motion } from "framer-motion";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
 import { ShoppingCart } from "lucide-react";
-
-interface Product {
-  id: string;
-  name: string;
-  description: string;
-  price: number;
-  imageUrl?: string;
-  stockQuantity?: number;
-}
+import { Product } from "@/types";
 
 interface ProductCardProps {
   product: Product;
@@ -24,7 +16,11 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, 1);
+    const cartProduct = {
+      ...product,
+      imageUrl: product.thumbnailUrl // Map thumbnailUrl to imageUrl for cart compatibility
+    };
+    addToCart(cartProduct, 1);
   };
   
   return (
@@ -36,12 +32,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
       <Link to={`/product/${product.id}`} className="block">
         <div className="h-64 bg-gray-100 relative overflow-hidden">
           <img
-            src={product.imageUrl || 'https://placehold.co/300x400?text=Product'}
+            src={product.thumbnailUrl}
             alt={product.name}
             className="w-full h-full object-cover"
           />
           
-          {product.stockQuantity === 0 && (
+          {(product.variants?.[0]?.stock ?? 0) === 0 && (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
               <span className="bg-red-500 text-white px-4 py-1 rounded-full text-sm font-medium">
                 Out of Stock
@@ -55,12 +51,12 @@ const ProductCard = ({ product }: ProductCardProps) => {
           <p className="text-sm text-gray-500 mb-2 line-clamp-2">{product.description}</p>
           
           <div className="flex justify-between items-center">
-            <span className="text-riza-brown font-semibold">₹{product.price.toFixed(2)}</span>
+            <span className="text-riza-brown font-semibold">₹{product.basePrice.toFixed(2)}</span>
             
             <Button
               size="sm"
               onClick={handleAddToCart}
-              disabled={product.stockQuantity === 0}
+              disabled={(product.variants?.[0]?.stock ?? 0) === 0}
               className="bg-riza-brown hover:bg-riza-brown/90"
             >
               <ShoppingCart className="h-4 w-4 mr-1" />

@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { Navbar } from "@/components/Navbar";
 import { Input } from "@/components/ui/input";
@@ -22,13 +21,10 @@ const Shop = () => {
     }
     
     const lowercaseSearch = searchTerm.toLowerCase();
-    const filtered = products.filter(product => {
-      return (
-        product.name.toLowerCase().includes(lowercaseSearch) || 
-        product.description.toLowerCase().includes(lowercaseSearch) ||
-        (product.category && product.category.toLowerCase().includes(lowercaseSearch))
-      );
-    });
+    const filtered = products.filter(product => 
+      product.name.toLowerCase().includes(lowercaseSearch) || 
+      product.description.toLowerCase().includes(lowercaseSearch)
+    );
     
     setFilteredProducts(filtered);
   }, [searchTerm, products]);

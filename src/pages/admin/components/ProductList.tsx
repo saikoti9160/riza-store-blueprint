@@ -4,23 +4,26 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Pencil, Trash2, Printer } from "lucide-react";
-
-interface Product {
-  id: string;
-  name: string;
-  price: number;
-  stockQuantity: number;
-  category: string;
-  imageUrl?: string;
-}
+import { Product } from "@/types";
 
 interface ProductListProps {
   products: Product[];
   onDeleteProduct: (id: string) => void;
   onEditProduct: (product: Product) => void;
+  isLoading?: boolean;
 }
 
-const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, onEditProduct }) => {
+const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, onEditProduct, isLoading }) => {
+  if (isLoading) {
+    return (
+      <div className="space-y-4">
+        {Array(3).fill(null).map((_, i) => (
+          <div key={i} className="bg-gray-100 h-16 rounded animate-pulse" />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="bg-white shadow rounded-lg overflow-hidden">
       <Table>
@@ -28,7 +31,6 @@ const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, on
           <TableRow>
             <TableHead className="w-[80px]">Image</TableHead>
             <TableHead>Name</TableHead>
-            <TableHead>Category</TableHead>
             <TableHead>Price</TableHead>
             <TableHead>Stock</TableHead>
             <TableHead className="text-right">Actions</TableHead>
@@ -40,9 +42,9 @@ const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, on
               <TableRow key={product.id}>
                 <TableCell>
                   <div className="w-12 h-12 bg-gray-100 rounded overflow-hidden">
-                    {product.imageUrl ? (
+                    {product.thumbnailUrl ? (
                       <img
-                        src={product.imageUrl}
+                        src={product.thumbnailUrl}
                         alt={product.name}
                         className="w-full h-full object-cover"
                       />
@@ -54,17 +56,16 @@ const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, on
                   </div>
                 </TableCell>
                 <TableCell className="font-medium">{product.name}</TableCell>
-                <TableCell>{product.category}</TableCell>
-                <TableCell>₹{product.price.toFixed(2)}</TableCell>
+                <TableCell>₹{product.basePrice.toFixed(2)}</TableCell>
                 <TableCell>
                   <span className={`${
-                    product.stockQuantity > 10 
+                    (product.variants?.[0]?.stock ?? 0) > 10 
                       ? "text-green-600"
-                      : product.stockQuantity > 0 
+                      : (product.variants?.[0]?.stock ?? 0) > 0 
                         ? "text-amber-600" 
                         : "text-red-600"
                   }`}>
-                    {product.stockQuantity}
+                    {product.variants?.[0]?.stock ?? 0}
                   </span>
                 </TableCell>
                 <TableCell className="text-right">
@@ -103,7 +104,7 @@ const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, on
             ))
           ) : (
             <TableRow>
-              <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+              <TableCell colSpan={5} className="text-center py-8 text-gray-500">
                 No products available
               </TableCell>
             </TableRow>
