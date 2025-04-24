@@ -1,0 +1,76 @@
+
+import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
+import { useCart } from "@/contexts/CartContext";
+import { Button } from "@/components/ui/button";
+import { ShoppingCart } from "lucide-react";
+
+interface Product {
+  id: string;
+  name: string;
+  description: string;
+  price: number;
+  imageUrl?: string;
+  stockQuantity?: number;
+}
+
+interface ProductCardProps {
+  product: Product;
+}
+
+const ProductCard = ({ product }: ProductCardProps) => {
+  const { addToCart } = useCart();
+  
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    addToCart(product, 1);
+  };
+  
+  return (
+    <motion.div
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.2 }}
+      className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg"
+    >
+      <Link to={`/product/${product.id}`} className="block">
+        <div className="h-64 bg-gray-100 relative overflow-hidden">
+          <img
+            src={product.imageUrl || 'https://placehold.co/300x400?text=Product'}
+            alt={product.name}
+            className="w-full h-full object-cover"
+          />
+          
+          {product.stockQuantity === 0 && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <span className="bg-red-500 text-white px-4 py-1 rounded-full text-sm font-medium">
+                Out of Stock
+              </span>
+            </div>
+          )}
+        </div>
+        
+        <div className="p-4">
+          <h3 className="font-medium text-lg mb-1 line-clamp-1">{product.name}</h3>
+          <p className="text-sm text-gray-500 mb-2 line-clamp-2">{product.description}</p>
+          
+          <div className="flex justify-between items-center">
+            <span className="text-riza-brown font-semibold">₹{product.price.toFixed(2)}</span>
+            
+            <Button
+              size="sm"
+              onClick={handleAddToCart}
+              disabled={product.stockQuantity === 0}
+              className="bg-riza-brown hover:bg-riza-brown/90"
+            >
+              <ShoppingCart className="h-4 w-4 mr-1" />
+              Add
+            </Button>
+          </div>
+        </div>
+      </Link>
+    </motion.div>
+  );
+};
+
+export default ProductCard;

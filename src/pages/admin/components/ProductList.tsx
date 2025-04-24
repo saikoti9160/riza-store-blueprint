@@ -1,108 +1,113 @@
 
-import React from 'react';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Edit, Trash } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
-import { Product } from '../../../types';
+import React from "react";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import { Pencil, Trash2, Printer } from "lucide-react";
+
+interface Product {
+  id: string;
+  name: string;
+  price: number;
+  stockQuantity: number;
+  category: string;
+  imageUrl?: string;
+}
 
 interface ProductListProps {
   products: Product[];
-  isLoading: boolean;
-  handleOpenDialog: (product: Product | null) => void;
-  handleDelete: (id: string) => void;
+  onDeleteProduct: (id: string) => void;
+  onEditProduct: (product: Product) => void;
 }
 
-const ProductList = ({ products, isLoading, handleOpenDialog, handleDelete }: ProductListProps) => {
-  if (isLoading) {
-    return (
-      <div className="flex justify-center py-8">
-        <div className="animate-pulse">Loading products...</div>
-      </div>
-    );
-  }
-
-  if (products.length === 0) {
-    return (
-      <div className="text-center py-8 border rounded-lg">
-        <p className="text-muted-foreground">No products found</p>
-        <Button 
-          variant="outline" 
-          className="mt-4"
-          onClick={() => handleOpenDialog(null)}
-        >
-          Add Your First Product
-        </Button>
-      </div>
-    );
-  }
-
+const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, onEditProduct }) => {
   return (
-    <div className="rounded-md border">
+    <div className="bg-white shadow rounded-lg overflow-hidden">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Product</TableHead>
+            <TableHead className="w-[80px]">Image</TableHead>
+            <TableHead>Name</TableHead>
             <TableHead>Category</TableHead>
-            <TableHead>Base Price</TableHead>
-            <TableHead>Variants</TableHead>
-            <TableHead>Status</TableHead>
+            <TableHead>Price</TableHead>
+            <TableHead>Stock</TableHead>
             <TableHead className="text-right">Actions</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
-          {products.map((product) => (
-            <TableRow key={product.id}>
-              <TableCell className="font-medium">
-                <div className="flex items-center space-x-3">
-                  {product.thumbnailUrl && (
-                    <img 
-                      src={product.thumbnailUrl} 
-                      alt={product.name}
-                      className="h-10 w-10 rounded object-cover"
-                    />
-                  )}
-                  <div>
-                    <div className="font-medium">{product.name}</div>
-                    <div className="text-xs text-muted-foreground truncate max-w-[200px]">
-                      {product.description}
-                    </div>
+          {products.length > 0 ? (
+            products.map((product) => (
+              <TableRow key={product.id}>
+                <TableCell>
+                  <div className="w-12 h-12 bg-gray-100 rounded overflow-hidden">
+                    {product.imageUrl ? (
+                      <img
+                        src={product.imageUrl}
+                        alt={product.name}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center text-gray-400">
+                        No image
+                      </div>
+                    )}
                   </div>
-                </div>
-              </TableCell>
-              <TableCell>
-                <Badge variant="outline" className="capitalize">
-                  {product.category}
-                </Badge>
-              </TableCell>
-              <TableCell>₹{product.basePrice}</TableCell>
-              <TableCell>{product.variants?.length || 0}</TableCell>
-              <TableCell>
-                {product.featured ? 
-                  <Badge>Featured</Badge> : 
-                  <Badge variant="outline">Standard</Badge>
-                }
-              </TableCell>
-              <TableCell className="text-right space-x-2 whitespace-nowrap">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleOpenDialog(product)}
-                  className="h-8 w-8 p-0"
-                >
-                  <Edit className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => handleDelete(product.id)}
-                  className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-                >
-                  <Trash className="h-4 w-4" />
-                </Button>
+                </TableCell>
+                <TableCell className="font-medium">{product.name}</TableCell>
+                <TableCell>{product.category}</TableCell>
+                <TableCell>₹{product.price.toFixed(2)}</TableCell>
+                <TableCell>
+                  <span className={`${
+                    product.stockQuantity > 10 
+                      ? "text-green-600"
+                      : product.stockQuantity > 0 
+                        ? "text-amber-600" 
+                        : "text-red-600"
+                  }`}>
+                    {product.stockQuantity}
+                  </span>
+                </TableCell>
+                <TableCell className="text-right">
+                  <div className="flex justify-end gap-2">
+                    <Link to={`/admin/products/print/${product.id}`}>
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="h-8 w-8 p-0"
+                      >
+                        <Printer className="h-4 w-4" />
+                        <span className="sr-only">Print</span>
+                      </Button>
+                    </Link>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onEditProduct(product)}
+                      className="h-8 w-8 p-0"
+                    >
+                      <Pencil className="h-4 w-4" />
+                      <span className="sr-only">Edit</span>
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => onDeleteProduct(product.id)}
+                      className="h-8 w-8 p-0 text-red-500 hover:text-red-600"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      <span className="sr-only">Delete</span>
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))
+          ) : (
+            <TableRow>
+              <TableCell colSpan={6} className="text-center py-8 text-gray-500">
+                No products available
               </TableCell>
             </TableRow>
-          ))}
+          )}
         </TableBody>
       </Table>
     </div>
