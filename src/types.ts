@@ -12,7 +12,7 @@ export interface Product {
   createdAt: string;
   variants: ProductVariant[];
   price: number;
-  imageUrl?: string;
+  imageUrl: string; // Changed from optional to required
   color?: string;
   size?: string;
   stockQuantity?: number;

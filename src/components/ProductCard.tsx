@@ -1,4 +1,3 @@
-
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useCart } from "@/contexts/CartContext";
@@ -18,7 +17,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
     e.stopPropagation();
     const cartProduct = {
       ...product,
-      imageUrl: product.thumbnailUrl, // Map thumbnailUrl to imageUrl for cart compatibility
+      imageUrl: product.imageUrl || product.thumbnailUrl, // Always provide imageUrl
       price: product.price || product.basePrice // Ensure price is always set
     };
     addToCart(cartProduct, 1);
