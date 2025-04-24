@@ -1,10 +1,10 @@
-
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Button } from '@/components/ui/button';
 import { useProduct } from '@/hooks/useProducts';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import { ArrowLeft } from 'lucide-react';
 
@@ -14,34 +14,25 @@ const ProductDetail = () => {
   const [quantity, setQuantity] = useState(1);
   const navigate = useNavigate();
   const { currentUser } = useAuth();
+  const { addToCart } = useCart();
 
   const handleQuantityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setQuantity(parseInt(e.target.value));
   };
 
-  const handleBuyNow = () => {
+  const handleBuyNow = async () => {
     if (!product) return;
     
-    // In a real app, you would add this to cart in context/localStorage
-    const item = {
-      product,
-      quantity,
-      totalPrice: product.price * quantity
-    };
-    
-    // Store this in localStorage to pass to checkout
-    localStorage.setItem('buyNowItem', JSON.stringify(item));
-    
-    // Redirect to checkout
+    // First add to cart then redirect to checkout
+    await addToCart(product, quantity);
     navigate('/checkout');
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = async () => {
     if (!product) return;
     
-    // Here you would add to cart using CartContext
-    // For now, we'll just show a toast
-    toast.success(`${product.name} added to cart!`);
+    // Add to cart using CartContext
+    await addToCart(product, quantity);
   };
 
   if (loading) {
@@ -91,30 +82,30 @@ const ProductDetail = () => {
             {/* Product Image */}
             <div className="bg-riza-beige/30 rounded-lg flex items-center justify-center p-8">
               <img
-                src={product.imageUrl || "https://placehold.co/600x600?text=No+Image"}
-                alt={product.name}
+                src={product?.imageUrl || "https://placehold.co/600x600?text=No+Image"}
+                alt={product?.name}
                 className="max-w-full max-h-96 object-contain"
               />
             </div>
             
             {/* Product Details */}
             <div>
-              <h1 className="font-playfair text-3xl text-riza-brown mb-4">{product.name}</h1>
+              <h1 className="font-playfair text-3xl text-riza-brown mb-4">{product?.name}</h1>
               
-              <p className="text-2xl font-medium mb-4">₹{product.price.toFixed(2)}</p>
+              <p className="text-2xl font-medium mb-4">₹{product?.price.toFixed(2)}</p>
               
               <div className="bg-riza-beige p-6 rounded-lg mb-6">
                 <h2 className="font-medium text-lg mb-2">Product Details</h2>
-                <p className="text-gray-700 mb-4">{product.description}</p>
+                <p className="text-gray-700 mb-4">{product?.description}</p>
                 
                 <div className="grid grid-cols-2 gap-4 text-sm">
-                  {product.color && (
+                  {product?.color && (
                     <div>
                       <span className="font-medium">Color:</span> {product.color}
                     </div>
                   )}
                   
-                  {product.size && (
+                  {product?.size && (
                     <div>
                       <span className="font-medium">Size:</span> {product.size}
                     </div>
