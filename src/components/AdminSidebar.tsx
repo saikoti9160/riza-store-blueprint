@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { 
   LayoutDashboard, 
   Package, 
@@ -8,7 +8,8 @@ import {
   Users, 
   Settings,
   ShoppingCart,
-  TrendingUp
+  TrendingUp,
+  Home
 } from 'lucide-react';
 import {
   Sidebar,
@@ -27,6 +28,7 @@ import {
 
 const AdminSidebar = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const menuItems = [
     {
@@ -63,13 +65,18 @@ const AdminSidebar = () => {
       title: "Settings",
       icon: Settings,
       path: "/admin/settings"
+    },
+    {
+      title: "Go to Home",
+      icon: Home,
+      path: "/"
     }
   ];
 
   return (
     <Sidebar>
       <SidebarHeader>
-        <div className="px-3 py-2">
+        <div className="px-3 py-2 cursor-pointer" onClick={() => navigate('/')}>
           <h2 className="text-xl font-bold text-sidebar-foreground">Riza Admin</h2>
         </div>
       </SidebarHeader>

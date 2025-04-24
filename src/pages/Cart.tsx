@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/Navbar";
@@ -54,6 +53,10 @@ const Cart = () => {
   
   const handleRemoveCoupon = () => {
     removeCoupon();
+  };
+  
+  const handleCheckout = () => {
+    navigate('/checkout');
   };
   
   if (cart.length === 0) {
@@ -244,7 +247,7 @@ const Cart = () => {
               )}
               
               <Button 
-                onClick={() => navigate('/checkout')}
+                onClick={handleCheckout}
                 className="w-full bg-riza-brown hover:bg-riza-brown/90 text-white"
               >
                 Proceed to Checkout

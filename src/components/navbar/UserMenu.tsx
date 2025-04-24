@@ -1,7 +1,7 @@
 
-import { User, LogOut } from "lucide-react";
+import { User, LogOut, Home } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,6 +18,8 @@ interface UserMenuProps {
 }
 
 export const UserMenu = ({ currentUser, isAdmin, onLogoutClick }: UserMenuProps) => {
+  const navigate = useNavigate();
+  
   if (!currentUser) {
     return (
       <Link to="/signin">
@@ -46,6 +48,12 @@ export const UserMenu = ({ currentUser, isAdmin, onLogoutClick }: UserMenuProps)
             <Link to="/admin" className="cursor-pointer">Admin Dashboard</Link>
           </DropdownMenuItem>
         )}
+        <DropdownMenuItem asChild>
+          <Link to="/" className="cursor-pointer">
+            <Home className="w-4 h-4 mr-2" />
+            Home
+          </Link>
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={onLogoutClick} className="text-red-600 cursor-pointer">
           <LogOut className="w-4 h-4 mr-2" />
           Logout

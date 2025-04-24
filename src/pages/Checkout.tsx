@@ -7,11 +7,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useAuth } from '@/contexts/AuthContext';
+import { useCart } from '@/contexts/CartContext';
 import { addOrder } from '@/lib/firebase';
 import { toast } from 'sonner';
 
 const Checkout = () => {
   const { currentUser } = useAuth();
+  const { cart, cartTotal, clearCart } = useCart();
   const navigate = useNavigate();
   
   const [name, setName] = useState('');
@@ -31,15 +33,17 @@ const Checkout = () => {
   const total = subtotal + shippingFee;
   
   useEffect(() => {
-    // Get buy now item from localStorage if exists
-    const buyNowItem = localStorage.getItem('buyNowItem');
-    if (buyNowItem) {
-      const item = JSON.parse(buyNowItem);
-      setOrderItems([item]);
-      setSubtotal(item.totalPrice);
+    // Get cart items
+    if (cart && cart.length > 0) {
+      setOrderItems(cart.map(item => ({
+        product: item,
+        quantity: item.quantity,
+        totalPrice: item.price * item.quantity
+      })));
+      setSubtotal(cartTotal);
     } else {
       // In a real app, you would get items from cart context
-      // For now, redirect to shop if no item
+      // For now, redirect to shop if no items
       navigate('/shop');
     }
     
@@ -47,12 +51,12 @@ const Checkout = () => {
     if (currentUser?.email) {
       setEmail(currentUser.email);
     }
-  }, [currentUser, navigate]);
+  }, [currentUser, navigate, cart, cartTotal]);
   
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!orderItems.length) {
+    if (orderItems.length === 0) {
       toast.error('Your cart is empty');
       return;
     }
@@ -88,8 +92,8 @@ const Checkout = () => {
       // Add order to Firebase
       const orderId = await addOrder(orderData);
       
-      // Clear buy now item from localStorage
-      localStorage.removeItem('buyNowItem');
+      // Clear cart after successful order
+      await clearCart();
       
       // Simulate payment process (would be replaced with real payment gateway)
       setTimeout(() => {
@@ -204,8 +208,8 @@ const Checkout = () => {
                     <Label htmlFor="cod">Cash on Delivery</Label>
                   </div>
                   <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="online" id="online" />
-                    <Label htmlFor="online">Online Payment (Coming Soon)</Label>
+                    <RadioGroupItem value="online" id="online" disabled />
+                    <Label htmlFor="online" className="text-gray-500">Online Payment (Coming Soon)</Label>
                   </div>
                 </RadioGroup>
                 
