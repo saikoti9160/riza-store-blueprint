@@ -56,7 +56,11 @@ const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, on
                   </div>
                 </TableCell>
                 <TableCell className="font-medium">{product.name}</TableCell>
-                <TableCell>₹{product.basePrice.toFixed(2)}</TableCell>
+                <TableCell>
+                  {typeof product.basePrice === 'number' 
+                    ? `₹${product.basePrice.toFixed(2)}` 
+                    : 'N/A'}
+                </TableCell>
                 <TableCell>
                   <span className={`${
                     (product.variants?.[0]?.stock ?? 0) > 10 

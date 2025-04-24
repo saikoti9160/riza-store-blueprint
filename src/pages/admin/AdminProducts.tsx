@@ -30,10 +30,24 @@ const AdminProducts = () => {
       setIsLoading(true);
       const productsCollection = collection(db, "products");
       const productsSnapshot = await getDocs(productsCollection);
-      const productsList = productsSnapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as Product[];
+      const productsList = productsSnapshot.docs.map(doc => {
+        const data = doc.data();
+        // Ensure required fields exist with default values
+        return {
+          id: doc.id,
+          name: data.name || 'Unnamed Product',
+          description: data.description || '',
+          category: data.category || 'clothing',
+          basePrice: data.basePrice || 0,
+          thumbnailUrl: data.thumbnailUrl || '',
+          featured: data.featured || false,
+          createdAt: data.createdAt || new Date().toISOString(),
+          variants: data.variants || [],
+          price: data.price || data.basePrice || 0,
+          imageUrl: data.imageUrl || data.thumbnailUrl || '',
+          ...data
+        };
+      }) as Product[];
       setProducts(productsList);
     } catch (error) {
       console.error("Error fetching products:", error);
@@ -105,8 +119,8 @@ const AdminProducts = () => {
       <ProductList
         products={filteredProducts}
         isLoading={isLoading}
-        onEditProduct={handleOpenDialog}
         onDeleteProduct={handleDelete}
+        onEditProduct={handleOpenDialog}
       />
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
