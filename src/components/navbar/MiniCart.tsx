@@ -1,6 +1,6 @@
 
 import React from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom"; // Add useNavigate
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -18,6 +18,8 @@ export const MiniCart = () => {
     isCartOpen,
     setIsCartOpen
   } = useCart();
+  
+  const navigate = useNavigate(); // Add navigation hook
 
   const handleIncreaseQuantity = (productId: string, currentQuantity: number) => {
     updateQuantity(productId, currentQuantity + 1);
@@ -29,6 +31,11 @@ export const MiniCart = () => {
     } else {
       removeFromCart(productId);
     }
+  };
+  
+  const handleCheckout = () => {
+    setIsCartOpen(false);
+    navigate('/checkout');
   };
 
   if (!isCartOpen) return null;
@@ -130,11 +137,13 @@ export const MiniCart = () => {
                   View Cart
                 </Button>
               </Link>
-              <Link to="/checkout" onClick={() => setIsCartOpen(false)}>
-                <Button variant="outline" className="w-full border-riza-brown text-riza-brown hover:bg-riza-brown/10">
-                  Checkout
-                </Button>
-              </Link>
+              <Button 
+                variant="outline" 
+                onClick={handleCheckout} 
+                className="w-full border-riza-brown text-riza-brown hover:bg-riza-brown/10"
+              >
+                Checkout
+              </Button>
             </div>
           </div>
         </>
