@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,6 +28,7 @@ import AdminCustomers from "./pages/admin/AdminCustomers";
 import AdminAnalytics from "./pages/admin/AdminAnalytics";
 import AdminSettings from "./pages/admin/AdminSettings";
 import WelcomePage from "./pages/WelcomePage";
+import Cart from "./pages/Cart";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -81,6 +83,7 @@ const AppRoutes = () => {
       <Route path="/contact" element={<ContactPage />} />
       <Route path="/refund-policy" element={<RefundPolicy />} />
       <Route path="/checkout" element={<Checkout />} />
+      <Route path="/cart" element={<Cart />} />
       <Route path="/order-success" element={<OrderSuccess />} />
       <Route path="/welcome" element={<ProtectedRoute><WelcomePage /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
