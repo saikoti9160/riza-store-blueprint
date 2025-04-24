@@ -1,7 +1,8 @@
 
 import { useState, useEffect } from "react";
-import { Product } from "@/contexts/CartContext";
-import { sampleProducts } from "@/lib/firebase";
+import { collection, getDocs, doc, getDoc, query, where } from "firebase/firestore";
+import { db } from "@/lib/firebase";
+import { Product } from "@/types";
 
 export const useProducts = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -11,8 +12,14 @@ export const useProducts = () => {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        // Use sample products instead of fetching from Firestore
-        setProducts(sampleProducts as Product[]);
+        const productsRef = collection(db, "products");
+        const productsSnap = await getDocs(productsRef);
+        const productsData = productsSnap.docs.map(doc => ({
+          id: doc.id,
+          ...doc.data()
+        })) as Product[];
+        
+        setProducts(productsData);
         setLoading(false);
       } catch (err) {
         console.error("Error loading products:", err);
@@ -35,11 +42,11 @@ export const useProduct = (productId: string) => {
   useEffect(() => {
     const fetchProduct = async () => {
       try {
-        // Find product in sample products instead of Firestore
-        const foundProduct = sampleProducts.find(p => p.id === productId);
+        const productRef = doc(db, "products", productId);
+        const productSnap = await getDoc(productRef);
         
-        if (foundProduct) {
-          setProduct(foundProduct as Product);
+        if (productSnap.exists()) {
+          setProduct({ id: productSnap.id, ...productSnap.data() } as Product);
         } else {
           setError("Product not found");
         }
@@ -67,12 +74,16 @@ export const useFeaturedProducts = (count: number = 4) => {
   useEffect(() => {
     const fetchFeaturedProducts = async () => {
       try {
-        // Filter featured products from sample products
-        const featuredProducts = sampleProducts
-          .filter(product => product.featured)
-          .slice(0, count);
+        const productsRef = collection(db, "products");
+        const featuredQuery = query(productsRef, where("featured", "==", true));
+        const productsSnap = await getDocs(featuredQuery);
+        const productsData = productsSnap.docs
+          .map(doc => ({
+            id: doc.id,
+            ...doc.data()
+          })) as Product[];
         
-        setProducts(featuredProducts as Product[]);
+        setProducts(productsData.slice(0, count));
         setLoading(false);
       } catch (err) {
         console.error("Error fetching featured products:", err);

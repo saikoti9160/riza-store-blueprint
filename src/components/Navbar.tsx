@@ -27,8 +27,6 @@ export const Navbar = () => {
     { id: 1, message: "Welcome to RizaStore!", link: "/" },
     { id: 2, message: "Check out our new products", link: "/shop" }
   ].slice(0, 5));
-  
-  const cartItemCount = cart.reduce((total, item) => total + item.quantity, 0);
 
   const handleLogout = async () => {
     setShowLogoutDialog(false);
@@ -77,7 +75,7 @@ export const Navbar = () => {
               transition={{ delay: 0.4 }}
             >
               {currentUser && <NotificationsMenu notifications={notifications} />}
-              <CartButton cartItemCount={cartItemCount} />
+              <CartButton />
               <UserMenu 
                 currentUser={currentUser}
                 isAdmin={isAdmin}
@@ -92,7 +90,7 @@ export const Navbar = () => {
           onClose={() => setIsMenuOpen(false)}
           currentUser={currentUser}
           notifications={notifications}
-          cartItemCount={cartItemCount}
+          cartItemCount={cart.length}
           onLogoutClick={() => setShowLogoutDialog(true)}
         />
       </motion.nav>

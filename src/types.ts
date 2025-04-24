@@ -1,4 +1,3 @@
-
 export type ProductCategory = 'clothing' | 'accessories' | 'electronics' | 'home' | 'beauty';
 
 export interface Product {
@@ -11,6 +10,21 @@ export interface Product {
   featured: boolean;
   createdAt: string;
   variants: ProductVariant[];
+  price?: number;
+  imageUrl?: string;
+  color?: string;
+  size?: string;
+  stockQuantity?: number;
+}
+
+export interface ProductBasicInfo {
+  name: string;
+  description: string;
+  category: ProductCategory;
+  basePrice: number;
+  thumbnailImage: File | null;
+  thumbnailUrl: string;
+  featured: boolean;
 }
 
 export interface ProductVariant {
