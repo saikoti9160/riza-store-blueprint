@@ -11,7 +11,7 @@ const CustomerLayout: React.FC<CustomerLayoutProps> = ({ children }) => {
   return (
     <div className="flex flex-col min-h-screen">
       <Navbar />
-      <main className="flex-grow pt-24">
+      <main className="flex-grow pt-28 md:pt-32">
         {children}
       </main>
       <Footer />

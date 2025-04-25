@@ -9,9 +9,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <SidebarProvider>
       <div className="h-screen flex flex-col w-full">
         <AdminRibbon />
-        <div className="flex-grow flex overflow-hidden">
+        <div className="flex-grow flex overflow-hidden pt-14 md:pt-0">
           <AdminSidebar />
-          <div className="flex-grow overflow-auto">
+          <div className="flex-grow overflow-auto p-4">
             {children}
           </div>
         </div>
