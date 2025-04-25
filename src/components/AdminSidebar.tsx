@@ -22,13 +22,17 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarProvider,
   SidebarTrigger,
+  useSidebar
 } from "@/components/ui/sidebar";
+import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 
 const AdminSidebar = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { isMobile } = useSidebar();
+  const { currentUser } = useAuth();
 
   const menuItems = [
     {
@@ -76,8 +80,24 @@ const AdminSidebar = () => {
   return (
     <Sidebar>
       <SidebarHeader>
-        <div className="px-3 py-2 cursor-pointer" onClick={() => navigate('/')}>
-          <h2 className="text-xl font-bold text-sidebar-foreground">Riza Admin</h2>
+        <div className="flex items-center justify-between px-3 py-2">
+          <div 
+            className="flex items-center cursor-pointer" 
+            onClick={() => navigate('/admin')}
+          >
+            <img 
+              src="/logo.png" 
+              alt="Riza Admin" 
+              className="h-8 w-auto mr-2" 
+              onError={(e) => {
+                e.currentTarget.src = '/placeholder.svg';
+              }}
+            />
+            <h2 className="text-xl font-bold text-sidebar-foreground">Riza Admin</h2>
+          </div>
+          {isMobile && (
+            <SidebarTrigger className="md:hidden" />
+          )}
         </div>
       </SidebarHeader>
       <SidebarContent>
@@ -104,8 +124,25 @@ const AdminSidebar = () => {
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter>
-        <div className="px-3 py-2 text-xs text-sidebar-foreground/70">
-          Riza Admin Dashboard v1.0
+        <div className="px-3 py-2">
+          <div className="text-xs text-sidebar-foreground/70 mb-2">
+            Riza Admin Dashboard v1.0
+          </div>
+          {currentUser && (
+            <div className="flex items-center space-x-2 py-2 border-t border-sidebar-border">
+              <div className="w-8 h-8 bg-primary/20 rounded-full flex items-center justify-center text-primary">
+                {currentUser.displayName ? currentUser.displayName[0] : 'U'}
+              </div>
+              <div className="flex flex-col">
+                <span className="text-sm font-medium">
+                  {currentUser.displayName || currentUser.email}
+                </span>
+                <span className="text-xs text-sidebar-foreground/70">
+                  Admin
+                </span>
+              </div>
+            </div>
+          )}
         </div>
       </SidebarFooter>
     </Sidebar>
