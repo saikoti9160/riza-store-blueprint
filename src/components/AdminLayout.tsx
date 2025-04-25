@@ -7,7 +7,7 @@ import AdminRibbon from "@/components/AdminRibbon";
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <SidebarProvider>
-      <div className="h-screen flex flex-col w-full">
+      <div className="h-screen flex flex-col w-full bg-gradient-to-br from-white to-riza-beige/5">
         <div className="fixed top-0 left-0 right-0 z-50">
           <AdminRibbon />
         </div>

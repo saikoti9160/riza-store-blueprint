@@ -11,7 +11,7 @@ export const Logo = () => (
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ delay: 0.2 }}
-      className="bg-gradient-to-r from-riza-brown to-riza-green bg-clip-text text-transparent"
+      className="gradient-text font-bold"
     >
       RizaStore
     </motion.span>

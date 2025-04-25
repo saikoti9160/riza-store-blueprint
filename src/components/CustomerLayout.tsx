@@ -9,7 +9,7 @@ interface CustomerLayoutProps {
 
 const CustomerLayout: React.FC<CustomerLayoutProps> = ({ children }) => {
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-screen bg-gradient-to-b from-white via-white to-riza-beige/10">
       <Navbar />
       <main className="flex-grow pt-28 md:pt-32">
         {children}
