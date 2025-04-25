@@ -1,17 +1,27 @@
 
+import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Home } from 'lucide-react';
+import { Home, Printer } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/contexts/AuthContext';
 
 const AdminRibbon = () => {
   const navigate = useNavigate();
+  const { currentUser } = useAuth();
   
   return (
-    <div className="bg-riza-brown text-white py-2 px-4 flex justify-between items-center">
+    <div className="bg-riza-brown text-white py-2 px-4 flex justify-between items-center fixed w-full z-50">
       <div className="flex items-center space-x-2">
         <span className="font-medium">Admin Mode</span>
       </div>
       <div className="flex items-center space-x-2">
+        {currentUser && (
+          <div className="hidden md:flex items-center mr-4">
+            <span className="text-sm text-white/80 mr-2">
+              Logged in as: {currentUser.email}
+            </span>
+          </div>
+        )}
         <Button
           variant="ghost"
           size="sm"

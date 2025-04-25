@@ -1,15 +1,27 @@
 
 import React, { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import AdminLayout from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
+import { Printer } from 'lucide-react';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState(null);
 
   useEffect(() => {
     fetchOrders();
@@ -57,6 +69,121 @@ const AdminOrders = () => {
     }
   };
 
+  const printOrderDetails = () => {
+    if (!selectedOrder) return;
+    
+    const printWindow = window.open('', '_blank');
+    
+    if (printWindow) {
+      const orderDate = new Date(selectedOrder.createdAt).toLocaleDateString();
+      
+      printWindow.document.write(`
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>Order #${selectedOrder.id}</title>
+          <style>
+            body { font-family: Arial, sans-serif; margin: 40px; }
+            h1 { color: #333; }
+            .container { max-width: 800px; margin: 0 auto; }
+            .header { border-bottom: 1px solid #eee; padding-bottom: 20px; margin-bottom: 20px; }
+            .order-info { display: flex; justify-content: space-between; margin-bottom: 20px; }
+            .order-info div { flex: 1; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+            th, td { border: 1px solid #eee; padding: 10px; text-align: left; }
+            th { background-color: #f7f7f7; }
+            .total { text-align: right; font-weight: bold; }
+            .status { display: inline-block; padding: 5px 10px; border-radius: 4px; font-size: 12px; font-weight: bold; }
+            .status.pending { background-color: #fff8e1; color: #f57c00; }
+            .status.shipped { background-color: #e1f5fe; color: #0288d1; }
+            .status.delivered { background-color: #e8f5e9; color: #388e3c; }
+            .status.cancelled { background-color: #ffebee; color: #d32f2f; }
+            .footer { margin-top: 40px; font-size: 12px; color: #999; text-align: center; }
+          </style>
+        </head>
+        <body>
+          <div class="container">
+            <div class="header">
+              <h1>Riza - Order Details</h1>
+              <p>Order #${selectedOrder.id}</p>
+            </div>
+            
+            <div class="order-info">
+              <div>
+                <h3>Order Information</h3>
+                <p><strong>Date:</strong> ${orderDate}</p>
+                <p><strong>Status:</strong> 
+                  <span class="status ${selectedOrder.status}">
+                    ${selectedOrder.status}
+                  </span>
+                </p>
+                <p><strong>Payment Method:</strong> ${selectedOrder.paymentMethod}</p>
+              </div>
+              
+              <div>
+                <h3>Customer Information</h3>
+                <p><strong>Customer ID:</strong> ${selectedOrder.userId}</p>
+                ${selectedOrder.address ? `
+                <p><strong>Shipping Address:</strong></p>
+                <p>${selectedOrder.address.street || ''}, ${selectedOrder.address.city || ''}</p>
+                <p>${selectedOrder.address.state || ''}, ${selectedOrder.address.zip || ''}</p>
+                ` : '<p>No address provided</p>'}
+              </div>
+            </div>
+            
+            <h3>Order Items</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Quantity</th>
+                  <th>Price</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${selectedOrder.products.map(product => `
+                  <tr>
+                    <td>${product.name}</td>
+                    <td>${product.quantity}</td>
+                    <td>₹${product.price.toFixed(2)}</td>
+                    <td>₹${(product.price * product.quantity).toFixed(2)}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+            
+            <div class="total">
+              <p>Subtotal: ₹${selectedOrder.total.toFixed(2)}</p>
+              <h2>Total: ₹${selectedOrder.total.toFixed(2)}</h2>
+            </div>
+            
+            <div class="footer">
+              <p>Thank you for shopping with Riza!</p>
+              <p>For any questions, please contact our customer support.</p>
+            </div>
+          </div>
+          <script>
+            window.onload = function() {
+              window.print();
+            }
+          </script>
+        </body>
+        </html>
+      `);
+      
+      printWindow.document.close();
+    }
+  };
+
+  const viewOrderDetails = (order) => {
+    setSelectedOrder(order);
+  };
+
+  const closeOrderDetails = () => {
+    setSelectedOrder(null);
+  };
+
   return (
     <AdminLayout>
       <div className="mb-6">
@@ -65,64 +192,182 @@ const AdminOrders = () => {
       </div>
 
       <Card>
-        <CardHeader>
+        <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>All Orders</CardTitle>
+          {selectedOrder && (
+            <div className="flex space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={closeOrderDetails}
+              >
+                Back to List
+              </Button>
+              <Button
+                onClick={printOrderDetails}
+                size="sm"
+                className="bg-riza-green hover:bg-riza-green/90 text-white flex items-center"
+              >
+                <Printer className="mr-2 h-4 w-4" />
+                Print Order
+              </Button>
+            </div>
+          )}
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse">
-              <thead>
-                <tr className="bg-accent">
-                  <th className="border px-4 py-2 text-left">Order ID</th>
-                  <th className="border px-4 py-2 text-left">Date</th>
-                  <th className="border px-4 py-2 text-left">Customer</th>
-                  <th className="border px-4 py-2 text-left">Total</th>
-                  <th className="border px-4 py-2 text-left">Status</th>
-                  <th className="border px-4 py-2 text-left">Payment</th>
-                  <th className="border px-4 py-2 text-left">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {orders.map((order) => (
-                  <tr key={order.id} className="hover:bg-accent/50">
-                    <td className="border px-4 py-2">{order.id.substring(0, 8)}</td>
-                    <td className="border px-4 py-2">{new Date(order.createdAt).toLocaleDateString()}</td>
-                    <td className="border px-4 py-2">{order.userId}</td>
-                    <td className="border px-4 py-2">₹{order.total.toFixed(2)}</td>
-                    <td className="border px-4 py-2">
-                      <span className={`px-2 py-1 rounded text-sm ${
-                        order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                        order.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
-                        order.status === 'delivered' ? 'bg-green-100 text-green-800' :
-                        order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
-                        'bg-gray-100 text-gray-800'
-                      }`}>
-                        {order.status}
-                      </span>
-                    </td>
-                    <td className="border px-4 py-2">{order.paymentMethod}</td>
-                    <td className="border px-4 py-2">
-                      <Select
-                        defaultValue={order.status}
-                        onValueChange={(value) => handleStatusUpdate(order.id, value)}
-                      >
-                        <SelectTrigger className="w-[130px]">
-                          <SelectValue placeholder="Status" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="pending">Pending</SelectItem>
-                          <SelectItem value="processing">Processing</SelectItem>
-                          <SelectItem value="shipped">Shipped</SelectItem>
-                          <SelectItem value="delivered">Delivered</SelectItem>
-                          <SelectItem value="cancelled">Cancelled</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {selectedOrder ? (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-accent/30 p-4 rounded-lg">
+                  <h3 className="font-medium mb-2">Order Information</h3>
+                  <p className="text-sm mb-1"><span className="font-medium">Order ID:</span> {selectedOrder.id}</p>
+                  <p className="text-sm mb-1">
+                    <span className="font-medium">Date:</span> {new Date(selectedOrder.createdAt).toLocaleDateString()}
+                  </p>
+                  <p className="text-sm mb-1"><span className="font-medium">Total:</span> ₹{selectedOrder.total.toFixed(2)}</p>
+                  <p className="text-sm mb-1">
+                    <span className="font-medium">Status:</span> 
+                    <span className={`ml-1 px-2 py-1 rounded text-xs ${
+                      selectedOrder.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                      selectedOrder.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
+                      selectedOrder.status === 'delivered' ? 'bg-green-100 text-green-800' :
+                      selectedOrder.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                      'bg-gray-100 text-gray-800'
+                    }`}>
+                      {selectedOrder.status}
+                    </span>
+                  </p>
+                </div>
+                
+                <div className="bg-accent/30 p-4 rounded-lg">
+                  <h3 className="font-medium mb-2">Customer Information</h3>
+                  <p className="text-sm mb-1"><span className="font-medium">ID:</span> {selectedOrder.userId}</p>
+                  <p className="text-sm mb-1"><span className="font-medium">Payment:</span> {selectedOrder.paymentMethod}</p>
+                </div>
+                
+                <div className="bg-accent/30 p-4 rounded-lg">
+                  <h3 className="font-medium mb-2">Shipping Address</h3>
+                  {selectedOrder.address ? (
+                    <div className="text-sm">
+                      <p className="mb-1">{selectedOrder.address.street || 'N/A'}</p>
+                      <p className="mb-1">{selectedOrder.address.city || 'N/A'}, {selectedOrder.address.state || 'N/A'}</p>
+                      <p className="mb-1">{selectedOrder.address.zip || 'N/A'}</p>
+                    </div>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">No address provided</p>
+                  )}
+                </div>
+              </div>
+              
+              <div>
+                <h3 className="font-medium mb-3">Order Items</h3>
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Product</TableHead>
+                      <TableHead>Quantity</TableHead>
+                      <TableHead>Price</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {selectedOrder.products.map((product, index) => (
+                      <TableRow key={index}>
+                        <TableCell>{product.name}</TableCell>
+                        <TableCell>{product.quantity}</TableCell>
+                        <TableCell>₹{product.price.toFixed(2)}</TableCell>
+                        <TableCell className="text-right">₹{(product.price * product.quantity).toFixed(2)}</TableCell>
+                      </TableRow>
+                    ))}
+                    <TableRow>
+                      <TableCell colSpan={3} className="text-right font-medium">Total</TableCell>
+                      <TableCell className="text-right font-bold">₹{selectedOrder.total.toFixed(2)}</TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </div>
+              
+              <div>
+                <h3 className="font-medium mb-3">Update Status</h3>
+                <Select
+                  defaultValue={selectedOrder.status}
+                  onValueChange={(value) => handleStatusUpdate(selectedOrder.id, value)}
+                >
+                  <SelectTrigger className="w-[200px]">
+                    <SelectValue placeholder="Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="pending">Pending</SelectItem>
+                    <SelectItem value="processing">Processing</SelectItem>
+                    <SelectItem value="shipped">Shipped</SelectItem>
+                    <SelectItem value="delivered">Delivered</SelectItem>
+                    <SelectItem value="cancelled">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Order ID</TableHead>
+                    <TableHead>Date</TableHead>
+                    <TableHead>Customer</TableHead>
+                    <TableHead>Total</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Payment</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {orders.map((order) => (
+                    <TableRow 
+                      key={order.id} 
+                      className="hover:bg-accent/50 cursor-pointer"
+                      onClick={() => viewOrderDetails(order)}
+                    >
+                      <TableCell>{order.id.substring(0, 8)}</TableCell>
+                      <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
+                      <TableCell>{order.userId}</TableCell>
+                      <TableCell>₹{order.total.toFixed(2)}</TableCell>
+                      <TableCell>
+                        <span className={`px-2 py-1 rounded text-xs ${
+                          order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                          order.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
+                          order.status === 'delivered' ? 'bg-green-100 text-green-800' :
+                          order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                          'bg-gray-100 text-gray-800'
+                        }`}>
+                          {order.status}
+                        </span>
+                      </TableCell>
+                      <TableCell>{order.paymentMethod}</TableCell>
+                      <TableCell>
+                        <div onClick={(e) => e.stopPropagation()}>
+                          <Select
+                            defaultValue={order.status}
+                            onValueChange={(value) => handleStatusUpdate(order.id, value)}
+                          >
+                            <SelectTrigger className="w-[130px]">
+                              <SelectValue placeholder="Status" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="pending">Pending</SelectItem>
+                              <SelectItem value="processing">Processing</SelectItem>
+                              <SelectItem value="shipped">Shipped</SelectItem>
+                              <SelectItem value="delivered">Delivered</SelectItem>
+                              <SelectItem value="cancelled">Cancelled</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
         </CardContent>
       </Card>
     </AdminLayout>
