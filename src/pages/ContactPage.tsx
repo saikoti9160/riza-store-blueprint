@@ -1,6 +1,6 @@
 
 import React, { useState } from 'react';
-import { Navbar } from '@/components/Navbar';
+import CustomerLayout from '@/components/CustomerLayout';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -31,9 +31,7 @@ const ContactPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
-      
+    <CustomerLayout>
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-playfair text-4xl md:text-5xl text-center text-riza-brown mb-8">
           Contact Us
@@ -149,7 +147,7 @@ const ContactPage = () => {
           </div>
         </div>
       </div>
-    </div>
+    </CustomerLayout>
   );
 };
 

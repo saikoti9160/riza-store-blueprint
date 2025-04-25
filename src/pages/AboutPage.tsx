@@ -1,12 +1,10 @@
 
 import React from 'react';
-import { Navbar } from '@/components/Navbar';
+import CustomerLayout from '@/components/CustomerLayout';
 
 const AboutPage = () => {
   return (
-    <div className="min-h-screen bg-white">
-      <Navbar />
-      
+    <CustomerLayout>
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-4xl mx-auto">
           <h1 className="font-playfair text-4xl md:text-5xl text-center text-riza-brown mb-12">
@@ -73,7 +71,7 @@ const AboutPage = () => {
           </div>
         </div>
       </div>
-    </div>
+    </CustomerLayout>
   );
 };
 
