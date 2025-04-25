@@ -10,7 +10,7 @@ const AdminRibbon = () => {
   const { currentUser } = useAuth();
   
   return (
-    <div className="bg-riza-brown text-white py-2 px-4 flex justify-between items-center fixed w-full z-50">
+    <div className="bg-riza-brown text-white py-2 px-4 flex justify-between items-center w-full z-50">
       <div className="flex items-center space-x-2">
         <span className="font-medium">Admin Mode</span>
       </div>
