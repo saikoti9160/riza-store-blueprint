@@ -1,3 +1,4 @@
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -97,5 +98,35 @@
 
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .gradient-primary {
+    @apply bg-gradient-to-r from-riza-brown to-riza-green;
+  }
+  
+  .gradient-hero {
+    @apply bg-gradient-to-b from-riza-beige via-riza-beige/80 to-white;
+  }
+  
+  .gradient-card {
+    @apply bg-gradient-to-br from-white to-riza-beige/30 hover:from-riza-beige/20 hover:to-riza-beige/50 transition-all duration-300;
+  }
+
+  .gradient-text {
+    @apply bg-gradient-to-r from-riza-brown to-riza-green bg-clip-text text-transparent;
+  }
+
+  .gradient-feature {
+    @apply bg-gradient-to-tr from-riza-beige/60 to-white hover:from-riza-beige hover:to-riza-beige/40;
+  }
+
+  .gradient-button {
+    @apply bg-gradient-to-r from-riza-brown to-riza-brown/90 hover:from-riza-green hover:to-riza-brown transition-all duration-300;
+  }
+
+  .shadow-soft {
+    @apply shadow-lg shadow-riza-brown/10;
   }
 }

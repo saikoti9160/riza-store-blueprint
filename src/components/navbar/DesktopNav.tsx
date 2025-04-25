@@ -17,14 +17,14 @@ export const DesktopNav = () => (
       animate={{ opacity: 1 }}
       transition={{ delay: 0.3 }}
     >
-      {navLinks.map((link) => (
+      {navLinks.map((link, index) => (
         <Link
           key={link.to}
           to={link.to}
           className="relative text-riza-brown hover:text-riza-green transition-colors duration-300 group"
         >
           {link.text}
-          <span className="absolute inset-x-0 bottom-0 h-0.5 bg-riza-green transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
+          <span className="absolute inset-x-0 bottom-0 h-0.5 bg-gradient-to-r from-riza-green to-riza-brown transform scale-x-0 group-hover:scale-x-100 transition-transform duration-300" />
         </Link>
       ))}
     </motion.div>
