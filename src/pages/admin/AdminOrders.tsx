@@ -1,4 +1,3 @@
-
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AdminLayout from '@/components/AdminLayout';
@@ -27,6 +26,7 @@ import {
   PaginationPrevious 
 } from "@/components/ui/pagination";
 import { sortData } from '@/lib/sorting';
+import GenericTable from '@/components/GenericTable';
 
 const ITEMS_PER_PAGE = 10;
 
@@ -249,6 +249,77 @@ const AdminOrders = () => {
   const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
   const paginatedOrders = filteredOrders.slice(startIndex, startIndex + ITEMS_PER_PAGE);
 
+  const columns = [
+    {
+      key: 'id',
+      label: 'Order ID',
+      sortable: true,
+      render: (value: string) => value.substring(0, 8)
+    },
+    {
+      key: 'createdAt',
+      label: 'Date',
+      sortable: true,
+      render: (value: string) => new Date(value).toLocaleDateString()
+    },
+    {
+      key: 'userId',
+      label: 'Customer',
+      sortable: true,
+      render: (value: string, row: any) => row.shippingDetails?.name || value
+    },
+    {
+      key: 'total',
+      label: 'Total',
+      sortable: true,
+      render: (value: number) => `₹${value.toFixed(2)}`
+    },
+    {
+      key: 'status',
+      label: 'Status',
+      sortable: true,
+      render: (value: string) => (
+        <span className={`px-2 py-1 rounded text-xs ${
+          value === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+          value === 'shipped' ? 'bg-blue-100 text-blue-800' :
+          value === 'delivered' ? 'bg-green-100 text-green-800' :
+          value === 'cancelled' ? 'bg-red-100 text-red-800' :
+          'bg-gray-100 text-gray-800'
+        }`}>
+          {value}
+        </span>
+      )
+    },
+    {
+      key: 'paymentMethod',
+      label: 'Payment',
+      sortable: true
+    },
+    {
+      key: 'status',
+      label: 'Actions',
+      render: (value: string, row: any) => (
+        <div onClick={(e) => e.stopPropagation()}>
+          <Select
+            defaultValue={value}
+            onValueChange={(newValue) => handleStatusUpdate(row.id, newValue)}
+          >
+            <SelectTrigger className="w-[130px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="pending">Pending</SelectItem>
+              <SelectItem value="processing">Processing</SelectItem>
+              <SelectItem value="shipped">Shipped</SelectItem>
+              <SelectItem value="delivered">Delivered</SelectItem>
+              <SelectItem value="cancelled">Cancelled</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )
+    }
+  ];
+
   return (
     <AdminLayout>
       <div className="mb-6">
@@ -397,96 +468,13 @@ const AdminOrders = () => {
             </div>
           ) : (
             <>
-              <div className="overflow-x-auto">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead onClick={() => handleSort('id')}>
-                        <SortableHeader label="Order ID" sortKey="id" />
-                      </TableHead>
-                      <TableHead>
-                        <SortableHeader label="Date" sortKey="createdAt" />
-                      </TableHead>
-                      <TableHead>
-                        <SortableHeader label="Customer" sortKey="userId" />
-                      </TableHead>
-                      <TableHead>
-                        <SortableHeader label="Total" sortKey="total" />
-                      </TableHead>
-                      <TableHead>
-                        <SortableHeader label="Status" sortKey="status" />
-                      </TableHead>
-                      <TableHead>Payment</TableHead>
-                      <TableHead>Shipping Address</TableHead>
-                      <TableHead>Actions</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {paginatedOrders.map((order) => (
-                      <TableRow 
-                        key={order.id} 
-                        className="hover:bg-accent/50 cursor-pointer"
-                        onClick={() => viewOrderDetails(order)}
-                      >
-                        <TableCell>{order.id.substring(0, 8)}</TableCell>
-                        <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
-                        <TableCell>
-                          {order.shippingDetails?.name || order.userId}
-                        </TableCell>
-                        <TableCell>₹{order.total.toFixed(2)}</TableCell>
-                        <TableCell>
-                          <span className={`px-2 py-1 rounded text-xs ${
-                            order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                            order.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
-                            order.status === 'delivered' ? 'bg-green-100 text-green-800' :
-                            order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
-                            'bg-gray-100 text-gray-800'
-                          }`}>
-                            {order.status}
-                          </span>
-                        </TableCell>
-                        <TableCell>{order.paymentMethod}</TableCell>
-                        <TableCell>
-                          {order.shippingDetails ? (
-                            <div className="text-sm">
-                              <p>{order.shippingDetails.address || 'N/A'}</p>
-                              <p>{order.shippingDetails.city || 'N/A'}, {order.shippingDetails.state || 'N/A'}</p>
-                              <p>{order.shippingDetails.zip || 'N/A'}</p>
-                            </div>
-                          ) : order.address ? (
-                            <div className="text-sm">
-                              <p>{order.address.street || 'N/A'}</p>
-                              <p>{order.address.city || 'N/A'}, {order.address.state || 'N/A'}</p>
-                              <p>{order.address.zip || 'N/A'}</p>
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground">No address</span>
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <div onClick={(e) => e.stopPropagation()}>
-                            <Select
-                              defaultValue={order.status}
-                              onValueChange={(value) => handleStatusUpdate(order.id, value)}
-                            >
-                              <SelectTrigger className="w-[130px]">
-                                <SelectValue placeholder="Status" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="pending">Pending</SelectItem>
-                                <SelectItem value="processing">Processing</SelectItem>
-                                <SelectItem value="shipped">Shipped</SelectItem>
-                                <SelectItem value="delivered">Delivered</SelectItem>
-                                <SelectItem value="cancelled">Cancelled</SelectItem>
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-              </div>
+              <GenericTable 
+                data={paginatedOrders}
+                columns={columns}
+                onSort={handleSort}
+                sortConfig={sortConfig}
+                onRowClick={viewOrderDetails}
+              />
               
               <div className="mt-4 flex justify-center">
                 <Pagination>
