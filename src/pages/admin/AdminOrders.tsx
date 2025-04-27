@@ -74,6 +74,8 @@ const AdminOrders = () => {
       if (!ordersSnapshot.empty) {
         const ordersList = ordersSnapshot.docs.map(doc => {
           const data = doc.data();
+          console.log(data);
+          
           return {
             id: doc.id,
             userId: data.userId,
@@ -83,6 +85,7 @@ const AdminOrders = () => {
             createdAt: data.createdAt,
             address: data.address,
             paymentMethod: data.paymentMethod,
+            shippingDetails: data.shippingDetails
           };
         });
         setOrders(ordersList);

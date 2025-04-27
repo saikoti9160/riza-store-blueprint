@@ -10,6 +10,10 @@ import { motion } from "framer-motion";
 const Index = () => {
   const { products: featuredProducts, loading, error } = useFeaturedProducts(4);
   
+
+  console.log(featuredProducts);
+  
+  
   return (
     <div className="min-h-screen bg-white">
       <Navbar />

@@ -1,0 +1,9 @@
+[
+    {
+      "origin": ["https://rizastore.com", "http://localhost:8080"],
+      "responseHeader": ["Content-Type", "Authorization"],
+      "method": ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+      "maxAgeSeconds": 3600
+    }
+  ]
+  
