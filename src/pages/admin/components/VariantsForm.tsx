@@ -1,28 +1,17 @@
 
 import React, { useState } from 'react';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell } from '@/components/ui/table';
-import { Edit, Trash, AlertCircle, Image } from 'lucide-react';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { AlertCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { ProductVariant } from '@/types';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import VariantFormFields from './variants/VariantFormFields';
+import VariantsList from './variants/VariantsList';
 
 interface VariantsFormProps {
   variants: ProductVariant[];
   setVariants: React.Dispatch<React.SetStateAction<ProductVariant[]>>;
 }
-
-const colorOptions = [
-  'Red', 'Blue', 'Green', 'Black', 'White', 'Yellow', 
-  'Purple', 'Pink', 'Orange', 'Grey', 'Brown', 'Navy'
-];
-
-const sizeOptions = [
-  'XS', 'S', 'M', 'L', 'XL', 'XXL', '3XL', '4XL'
-];
 
 const emptyVariant: ProductVariant = {
   color: '',
@@ -64,9 +53,7 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
       return false;
     }
     
-    // Check for duplicate color-size combination
     const isDuplicate = variants.some((v, index) => {
-      // Skip checking against itself when editing
       if (editIndex !== null && index === editIndex) return false;
       return v.color === variant.color && v.size === variant.size;
     });
@@ -85,13 +72,11 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
     if (!validateVariant()) return;
     
     if (editIndex !== null) {
-      // Update existing variant
       setVariants(prev => 
         prev.map((v, i) => i === editIndex ? variant : v)
       );
       toast.success('Variant updated');
     } else {
-      // Add new variant
       setVariants(prev => [...prev, variant]);
       toast.success('Variant added');
     }
@@ -109,21 +94,9 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
       setVariants(prev => prev.filter((_, i) => i !== index));
       toast.success('Variant deleted');
       
-      // Reset form if deleting the currently editing variant
       if (editIndex === index) {
         resetForm();
       }
-    }
-  };
-
-  const handleVariantImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      setVariant(prev => ({
-        ...prev,
-        imageFile: file,
-        imageUrl: URL.createObjectURL(file)
-      }));
     }
   };
 
@@ -147,106 +120,11 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
         </Alert>
       )}
       
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="space-y-2">
-          <Label htmlFor="color">Color *</Label>
-          <Select
-            value={variant.color}
-            onValueChange={(value) => {
-              setVariant(prev => ({ ...prev, color: value }));
-              setShowError(false);
-            }}
-          >
-            <SelectTrigger id="color">
-              <SelectValue placeholder="Select color" />
-            </SelectTrigger>
-            <SelectContent>
-              {colorOptions.map(color => (
-                <SelectItem key={color} value={color}>
-                  {color}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="size">Size *</Label>
-          <Select
-            value={variant.size}
-            onValueChange={(value) => {
-              setVariant(prev => ({ ...prev, size: value }));
-              setShowError(false);
-            }}
-          >
-            <SelectTrigger id="size">
-              <SelectValue placeholder="Select size" />
-            </SelectTrigger>
-            <SelectContent>
-              {sizeOptions.map(size => (
-                <SelectItem key={size} value={size}>
-                  {size}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="stock">Stock Quantity *</Label>
-          <Input
-            id="stock"
-            type="number"
-            value={variant.stock || ''}
-            onChange={(e) => {
-              setVariant(prev => ({ 
-                ...prev, 
-                stock: parseInt(e.target.value) || 0 
-              }));
-              setShowError(false);
-            }}
-            placeholder="0"
-            min="0"
-          />
-        </div>
-        
-        <div className="space-y-2">
-          <Label htmlFor="additionalPrice">Additional Price (₹)</Label>
-          <Input
-            id="additionalPrice"
-            type="number"
-            value={variant.additionalPrice || ''}
-            onChange={(e) => {
-              setVariant(prev => ({ 
-                ...prev, 
-                additionalPrice: parseFloat(e.target.value) || 0 
-              }));
-            }}
-            placeholder="0.00"
-            min="0"
-            step="0.01"
-          />
-        </div>
-
-        <div className="space-y-2 md:col-span-2">
-          <Label htmlFor="variantImage">Variant Image</Label>
-          <Input
-            id="variantImage"
-            type="file"
-            accept="image/*"
-            onChange={handleVariantImageChange}
-          />
-          {variant.imageUrl && (
-            <div className="mt-2">
-              <img 
-                src={variant.imageUrl} 
-                alt="Variant preview" 
-                className="h-32 w-32 object-cover border rounded-md"
-              />
-            </div>
-          )}
-        </div>
-      </div>
+      <VariantFormFields 
+        variant={variant}
+        setVariant={setVariant}
+        setShowError={setShowError}
+      />
       
       <div>
         <Button 
@@ -270,70 +148,11 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
       </div>
       
       {variants.length > 0 && (
-        <div className="rounded-md border mt-6">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Color</TableHead>
-                <TableHead>Size</TableHead>
-                <TableHead>Stock</TableHead>
-                <TableHead>Additional Price</TableHead>
-                <TableHead>Image</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {variants.map((v, i) => (
-                <TableRow key={i}>
-                  <TableCell>{v.color}</TableCell>
-                  <TableCell>{v.size}</TableCell>
-                  <TableCell>{v.stock}</TableCell>
-                  <TableCell>₹{v.additionalPrice}</TableCell>
-                  <TableCell>
-                    {v.imageUrl ? (
-                      <img 
-                        src={v.imageUrl} 
-                        alt={`${v.color} ${v.size}`} 
-                        className="h-10 w-10 object-cover rounded-sm"
-                      />
-                    ) : (
-                      <div className="h-10 w-10 bg-gray-100 rounded-sm flex items-center justify-center">
-                        <Image className="h-4 w-4 text-gray-400" />
-                      </div>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleEditVariant(i)}
-                      className="h-8 w-8 p-0 mr-2"
-                      title="Edit variant"
-                    >
-                      <Edit className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => handleDeleteVariant(i)}
-                      className="h-8 w-8 p-0"
-                      title="Delete variant"
-                    >
-                      <Trash className="h-4 w-4" />
-                    </Button>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-            <TableFooter>
-              <TableRow>
-                <TableCell colSpan={6}>
-                  Total Variants: {variants.length}
-                </TableCell>
-              </TableRow>
-            </TableFooter>
-          </Table>
-        </div>
+        <VariantsList
+          variants={variants}
+          onEdit={handleEditVariant}
+          onDelete={handleDeleteVariant}
+        />
       )}
     </div>
   );
