@@ -37,11 +37,11 @@ const VariantsList = ({ variants, onEdit, onDelete }: VariantsListProps) => {
                   <img 
                     src={v.imageUrl} 
                     alt={`${v.color} ${v.size}`} 
-                    className="h-10 w-10 object-cover rounded-sm"
+                    className="h-16 w-16 object-cover rounded-sm"
                   />
                 ) : (
-                  <div className="h-10 w-10 bg-gray-100 rounded-sm flex items-center justify-center">
-                    <Image className="h-4 w-4 text-gray-400" />
+                  <div className="h-16 w-16 bg-gray-100 rounded-sm flex items-center justify-center">
+                    <Image className="h-6 w-6 text-gray-400" />
                   </div>
                 )}
               </TableCell>

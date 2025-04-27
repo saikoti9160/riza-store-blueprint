@@ -98,6 +98,11 @@ export const useProductStepper = ({ editingProduct, onClose }: UseProductStepper
           };
         })
       );
+      
+      // Use the first variant's image as the product's imageUrl if available
+      const defaultImageUrl = updatedVariants.length > 0 && updatedVariants[0].imageUrl 
+        ? updatedVariants[0].imageUrl 
+        : thumbnailUrl;
 
       const productData = {
         name: basicInfo.name,
@@ -105,6 +110,7 @@ export const useProductStepper = ({ editingProduct, onClose }: UseProductStepper
         category: basicInfo.category,
         basePrice: basicInfo.basePrice,
         thumbnailUrl: thumbnailUrl,
+        imageUrl: defaultImageUrl, // Set the main product image from the first variant or thumbnail
         featured: basicInfo.featured,
         variants: updatedVariants,
         createdAt: new Date().toISOString(),

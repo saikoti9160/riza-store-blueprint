@@ -37,7 +37,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
       <Link to={`/product/${product.id}`} className="block">
         <div className="h-64 bg-gray-100 relative overflow-hidden">
           <img
-            src={product.thumbnailUrl}
+            src={product.imageUrl || product.thumbnailUrl}
             alt={product.name}
             className="w-full h-full object-cover"
           />
