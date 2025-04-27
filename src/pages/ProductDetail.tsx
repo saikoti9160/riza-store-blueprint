@@ -1,5 +1,5 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Button } from '@/components/ui/button';
@@ -8,26 +8,97 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
 import { toast } from 'sonner';
 import { ArrowLeft } from 'lucide-react';
+import { ProductVariant } from '@/types';
 
 const ProductDetail = () => {
   const { productId } = useParams<{ productId: string }>();
   const { product, loading, error } = useProduct(productId || '');
   const [quantity, setQuantity] = useState(1);
+  const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
+  const [selectedColor, setSelectedColor] = useState<string>('');
+  const [selectedSize, setSelectedSize] = useState<string>('');
+  const [currentImageUrl, setCurrentImageUrl] = useState<string>('');
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { addToCart } = useCart();
+
+  // Handle initial variant selection and image
+  useEffect(() => {
+    if (product) {
+      setCurrentImageUrl(product.imageUrl || product.thumbnailUrl);
+      
+      // Select first variant if available
+      if (product.variants && product.variants.length > 0) {
+        const firstVariant = product.variants[0];
+        setSelectedVariant(firstVariant);
+        setSelectedColor(firstVariant.color || '');
+        setSelectedSize(firstVariant.size || '');
+        
+        // Use variant image if available
+        if (firstVariant.imageUrl) {
+          setCurrentImageUrl(firstVariant.imageUrl);
+        }
+      }
+    }
+  }, [product]);
 
   const handleQuantityChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setQuantity(parseInt(e.target.value));
   };
 
+  const handleColorChange = (color: string) => {
+    setSelectedColor(color);
+    
+    // Find matching variant with this color and current size if possible
+    const matchingVariant = product?.variants.find(v => 
+      v.color === color && (selectedSize ? v.size === selectedSize : true)
+    );
+    
+    if (matchingVariant) {
+      setSelectedVariant(matchingVariant);
+      setSelectedSize(matchingVariant.size);
+      
+      // Update image if variant has one
+      if (matchingVariant.imageUrl) {
+        setCurrentImageUrl(matchingVariant.imageUrl);
+      }
+    }
+  };
+
+  const handleSizeChange = (size: string) => {
+    setSelectedSize(size);
+    
+    // Find matching variant with this size and current color if possible
+    const matchingVariant = product?.variants.find(v => 
+      v.size === size && (selectedColor ? v.color === selectedColor : true)
+    );
+    
+    if (matchingVariant) {
+      setSelectedVariant(matchingVariant);
+      setSelectedColor(matchingVariant.color);
+      
+      // Update image if variant has one
+      if (matchingVariant.imageUrl) {
+        setCurrentImageUrl(matchingVariant.imageUrl);
+      }
+    }
+  };
+
   const handleBuyNow = async () => {
     if (!product) return;
     
+    // Calculate the final price with variant additional price if selected
+    const variantPrice = selectedVariant?.additionalPrice || 0;
+    const finalPrice = (product.basePrice || 0) + variantPrice;
+    
     const cartProduct = {
       ...product,
-      imageUrl: product.imageUrl || product.thumbnailUrl, // Ensure imageUrl is always set
-      price: product.price || product.basePrice
+      imageUrl: currentImageUrl || product.thumbnailUrl,
+      price: finalPrice,
+      selectedVariant: selectedVariant ? {
+        color: selectedVariant.color,
+        size: selectedVariant.size
+      } : null
     };
     
     // First add to cart then redirect to checkout
@@ -38,15 +109,32 @@ const ProductDetail = () => {
   const handleAddToCart = async () => {
     if (!product) return;
     
+    // Calculate the final price with variant additional price if selected
+    const variantPrice = selectedVariant?.additionalPrice || 0;
+    const finalPrice = (product.basePrice || 0) + variantPrice;
+    
     const cartProduct = {
       ...product,
-      imageUrl: product.imageUrl || product.thumbnailUrl, // Ensure imageUrl is always set
-      price: product.price || product.basePrice
+      imageUrl: currentImageUrl || product.thumbnailUrl,
+      price: finalPrice,
+      selectedVariant: selectedVariant ? {
+        color: selectedVariant.color,
+        size: selectedVariant.size
+      } : null
     };
     
     // Add to cart using CartContext
     await addToCart(cartProduct, quantity);
   };
+
+  // Extract unique colors and sizes from variants
+  const uniqueColors = product?.variants 
+    ? Array.from(new Set(product.variants.map(v => v.color)))
+    : [];
+
+  const uniqueSizes = product?.variants && selectedColor
+    ? Array.from(new Set(product.variants.filter(v => v.color === selectedColor).map(v => v.size)))
+    : [];
 
   if (loading) {
     return (
@@ -77,6 +165,11 @@ const ProductDetail = () => {
     );
   }
 
+  const isOutOfStock = selectedVariant ? selectedVariant.stock <= 0 : true;
+  const finalPrice = selectedVariant 
+    ? (product.basePrice || 0) + (selectedVariant.additionalPrice || 0) 
+    : (product.price || product.basePrice || 0);
+
   return (
     <div className="min-h-screen bg-white">
       <Navbar />
@@ -95,7 +188,7 @@ const ProductDetail = () => {
             {/* Product Image */}
             <div className="bg-riza-beige/30 rounded-lg flex items-center justify-center p-8">
               <img
-                src={product?.imageUrl || product?.thumbnailUrl || "https://placehold.co/600x600?text=No+Image"}
+                src={currentImageUrl || product?.thumbnailUrl || "https://placehold.co/600x600?text=No+Image"}
                 alt={product?.name}
                 className="max-w-full max-h-96 object-contain"
               />
@@ -105,28 +198,71 @@ const ProductDetail = () => {
             <div>
               <h1 className="font-playfair text-3xl text-riza-brown mb-4">{product?.name}</h1>
               
-              <p className="text-2xl font-medium mb-4">₹{((product?.price || product?.basePrice) || 0).toFixed(2)}</p>
+              <p className="text-2xl font-medium mb-4">₹{finalPrice.toFixed(2)}</p>
               
               <div className="bg-riza-beige p-6 rounded-lg mb-6">
                 <h2 className="font-medium text-lg mb-2">Product Details</h2>
                 <p className="text-gray-700 mb-4">{product?.description}</p>
                 
-                <div className="grid grid-cols-2 gap-4 text-sm">
-                  {product?.color && (
-                    <div>
-                      <span className="font-medium">Color:</span> {product.color}
-                    </div>
-                  )}
-                  
-                  {product?.size && (
-                    <div>
-                      <span className="font-medium">Size:</span> {product.size}
-                    </div>
-                  )}
-                </div>
+                {product.variants && product.variants.length > 0 && (
+                  <div className="space-y-4">
+                    {/* Color Selection */}
+                    {uniqueColors.length > 0 && (
+                      <div>
+                        <h3 className="font-medium mb-2">Color:</h3>
+                        <div className="flex flex-wrap gap-2">
+                          {uniqueColors.map((color) => (
+                            <button
+                              key={color}
+                              onClick={() => handleColorChange(color)}
+                              className={`px-3 py-1 border rounded-full ${
+                                selectedColor === color 
+                                  ? 'border-riza-brown bg-riza-brown/10 text-riza-brown' 
+                                  : 'border-gray-300 hover:border-gray-400'
+                              }`}
+                            >
+                              {color}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                    
+                    {/* Size Selection */}
+                    {uniqueSizes.length > 0 && (
+                      <div>
+                        <h3 className="font-medium mb-2">Size:</h3>
+                        <div className="flex flex-wrap gap-2">
+                          {uniqueSizes.map((size) => (
+                            <button
+                              key={size}
+                              onClick={() => handleSizeChange(size)}
+                              className={`px-3 py-1 border rounded-full ${
+                                selectedSize === size 
+                                  ? 'border-riza-brown bg-riza-brown/10 text-riza-brown' 
+                                  : 'border-gray-300 hover:border-gray-400'
+                              }`}
+                            >
+                              {size}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
               </div>
               
               <div className="space-y-6">
+                {/* Stock Info */}
+                {selectedVariant && (
+                  <p className={`font-medium ${selectedVariant.stock > 0 ? 'text-green-600' : 'text-red-600'}`}>
+                    {selectedVariant.stock > 0 
+                      ? `In Stock (${selectedVariant.stock} available)` 
+                      : 'Out of Stock'}
+                  </p>
+                )}
+
                 <div className="flex items-center space-x-4">
                   <label htmlFor="quantity" className="font-medium">
                     Quantity:
@@ -136,6 +272,7 @@ const ProductDetail = () => {
                     value={quantity}
                     onChange={handleQuantityChange}
                     className="border rounded p-2 bg-white"
+                    disabled={isOutOfStock}
                   >
                     {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((num) => (
                       <option key={num} value={num}>
@@ -148,15 +285,17 @@ const ProductDetail = () => {
                 <div className="flex flex-col sm:flex-row gap-4">
                   <Button
                     onClick={handleBuyNow}
-                    className="bg-riza-brown text-white hover:bg-riza-brown/90 flex-1"
+                    disabled={isOutOfStock}
+                    className="bg-riza-brown text-white hover:bg-riza-brown/90 flex-1 disabled:opacity-50"
                   >
                     Buy Now
                   </Button>
                   
                   <Button
                     onClick={handleAddToCart}
+                    disabled={isOutOfStock}
                     variant="outline"
-                    className="border-riza-brown text-riza-brown hover:bg-riza-brown/10 flex-1"
+                    className="border-riza-brown text-riza-brown hover:bg-riza-brown/10 flex-1 disabled:opacity-50"
                   >
                     Add to Cart
                   </Button>

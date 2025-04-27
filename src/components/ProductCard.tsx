@@ -18,7 +18,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
     e.stopPropagation();
     
     // If the product has variants with images, use the first variant's image as a fallback
-    const firstVariantWithImage = product.variants.find(v => v.imageUrl);
+    const firstVariantWithImage = product.variants?.find(v => v.imageUrl);
     
     const cartProduct = {
       ...product,
@@ -27,6 +27,10 @@ const ProductCard = ({ product }: ProductCardProps) => {
     };
     addToCart(cartProduct, 1);
   };
+  
+  // Find the first variant that has stock available, if any
+  const firstInStockVariant = product.variants?.find(v => v.stock > 0);
+  const isOutOfStock = !firstInStockVariant && product.variants && product.variants.length > 0;
   
   return (
     <motion.div
@@ -42,7 +46,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
             className="w-full h-full object-cover"
           />
           
-          {(product.variants?.[0]?.stock ?? 0) === 0 && (
+          {isOutOfStock && (
             <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
               <span className="bg-red-500 text-white px-4 py-1 rounded-full text-sm font-medium">
                 Out of Stock
@@ -61,7 +65,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
             <Button
               size="sm"
               onClick={handleAddToCart}
-              disabled={(product.variants?.[0]?.stock ?? 0) === 0}
+              disabled={isOutOfStock}
               className="bg-riza-brown hover:bg-riza-brown/90"
             >
               <ShoppingCart className="h-4 w-4 mr-1" />

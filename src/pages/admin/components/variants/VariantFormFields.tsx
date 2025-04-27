@@ -1,9 +1,11 @@
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Button } from '@/components/ui/button';
 import { ProductVariant } from '@/types';
+import { Image, Upload } from 'lucide-react';
 
 interface VariantFormFieldsProps {
   variant: ProductVariant;
@@ -21,6 +23,8 @@ export const sizeOptions = [
 ];
 
 const VariantFormFields = ({ variant, setVariant, setShowError }: VariantFormFieldsProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   const handleVariantImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -29,6 +33,19 @@ const VariantFormFields = ({ variant, setVariant, setShowError }: VariantFormFie
         imageFile: file,
         imageUrl: URL.createObjectURL(file)
       }));
+    }
+  };
+
+  const clearImageSelection = () => {
+    setVariant(prev => ({
+      ...prev,
+      imageFile: null,
+      imageUrl: ''
+    }));
+    
+    // Reset the file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
@@ -116,18 +133,49 @@ const VariantFormFields = ({ variant, setVariant, setShowError }: VariantFormFie
 
       <div className="space-y-2 md:col-span-2">
         <Label htmlFor="variantImage">Variant Image</Label>
-        <Input
-          id="variantImage"
-          type="file"
-          accept="image/*"
-          onChange={handleVariantImageChange}
-        />
-        {variant.imageUrl && (
-          <div className="mt-2">
-            <img 
-              src={variant.imageUrl} 
-              alt="Variant preview" 
-              className="h-32 w-32 object-cover border rounded-md"
+        
+        {variant.imageUrl ? (
+          <div className="border rounded-md p-4 space-y-4">
+            <div className="flex items-center justify-between">
+              <h4 className="font-medium">Image Preview</h4>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={clearImageSelection}
+                className="text-red-500 hover:text-red-600"
+              >
+                Remove
+              </Button>
+            </div>
+            <div className="flex justify-center">
+              <img 
+                src={variant.imageUrl} 
+                alt="Variant preview" 
+                className="h-40 w-40 object-cover border rounded-md"
+              />
+            </div>
+          </div>
+        ) : (
+          <div className="border border-dashed rounded-md p-6 text-center">
+            <div className="flex flex-col items-center justify-center space-y-2">
+              <div className="rounded-full bg-gray-100 p-3">
+                <Upload className="h-6 w-6 text-gray-400" />
+              </div>
+              <div className="text-sm text-gray-600">
+                <label htmlFor="variantImage" className="cursor-pointer text-blue-600 hover:text-blue-800">
+                  Click to upload
+                </label>
+                <span> or drag and drop</span>
+              </div>
+              <p className="text-xs text-gray-500">PNG, JPG, GIF up to 10MB</p>
+            </div>
+            <Input
+              id="variantImage"
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleVariantImageChange}
+              className="hidden"
             />
           </div>
         )}
