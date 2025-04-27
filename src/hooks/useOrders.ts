@@ -9,6 +9,7 @@ import { SortConfig } from '@/lib/sorting';
 export const useOrders = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   
   const fetchOrders = async () => {
     try {
@@ -53,6 +54,10 @@ export const useOrders = () => {
     }
   };
 
+  const selectOrder = (order: Order | null) => {
+    setSelectedOrder(order);
+  };
+
   useEffect(() => {
     fetchOrders();
   }, []);
@@ -61,6 +66,8 @@ export const useOrders = () => {
     orders,
     isLoading,
     updateOrderStatus,
-    fetchOrders
+    fetchOrders,
+    selectedOrder,
+    selectOrder
   };
 };

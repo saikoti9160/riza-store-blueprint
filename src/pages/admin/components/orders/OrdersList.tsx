@@ -67,12 +67,12 @@ const OrdersList: React.FC<OrdersListProps> = ({
       sortable: true
     },
     {
-      key: 'status',
+      key: 'actions', // Changed key from 'status' to 'actions' to fix duplication
       label: 'Actions',
       render: (value: string, row: Order) => (
         <div onClick={(e: React.MouseEvent) => e.stopPropagation()}>
           <Select
-            defaultValue={value}
+            defaultValue={row.status} // Using row.status instead of value
             onValueChange={(newValue) => onStatusUpdate(row.id, newValue)}
           >
             <SelectTrigger className="w-[130px]">
