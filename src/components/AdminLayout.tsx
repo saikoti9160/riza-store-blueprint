@@ -11,7 +11,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div className="fixed top-0 left-0 right-0 z-50">
           <AdminRibbon />
         </div>
-        <div className="flex-grow flex overflow-hidden pt-14">
+        <div className="flex-grow flex overflow-hidden pt-16">
           <AdminSidebar />
           <div className="flex-grow overflow-auto p-4 mt-0">
             {children}
