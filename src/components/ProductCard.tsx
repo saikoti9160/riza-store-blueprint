@@ -1,5 +1,5 @@
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useCart } from "@/contexts/CartContext";
 import { Button } from "@/components/ui/button";
@@ -12,12 +12,12 @@ interface ProductCardProps {
 
 const ProductCard = ({ product }: ProductCardProps) => {
   const { addToCart } = useCart();
+  const navigate = useNavigate();
   
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     
-    // If the product has variants with images, use the first variant's image as a fallback
     const firstVariantWithImage = product.variants?.find(v => v.imageUrl);
     
     const cartProduct = {
@@ -28,6 +28,10 @@ const ProductCard = ({ product }: ProductCardProps) => {
     addToCart(cartProduct, 1);
   };
   
+  const handleClick = () => {
+    navigate(`/product/${product.id}`);
+  };
+  
   // Find the first variant that has stock available, if any
   const firstInStockVariant = product.variants?.find(v => v.stock > 0);
   const isOutOfStock = !firstInStockVariant && product.variants && product.variants.length > 0;
@@ -36,7 +40,8 @@ const ProductCard = ({ product }: ProductCardProps) => {
     <motion.div
       whileHover={{ y: -5 }}
       transition={{ duration: 0.2 }}
-      className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg"
+      className="bg-white rounded-lg overflow-hidden shadow-md hover:shadow-lg cursor-pointer"
+      onClick={handleClick}
     >
       <Link to={`/product/${product.id}`} className="block">
         <div className="h-64 bg-gray-100 relative overflow-hidden">
