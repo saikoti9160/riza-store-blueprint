@@ -3,12 +3,13 @@ import React, { useState, useEffect } from 'react';
 import AdminLayout from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Search } from 'lucide-react';
+import { Search, ArrowLeft } from 'lucide-react';
 import { Order } from '@/types';
 import { sortData, SortConfig } from '@/lib/sorting';
 import { useOrders } from '@/hooks/useOrders';
 import OrdersList from './components/orders/OrdersList';
 import OrderDetails from './components/orders/OrderDetails';
+import { Button } from '@/components/ui/button';
 import { 
   Pagination, 
   PaginationContent, 
@@ -21,9 +22,9 @@ import {
 const ITEMS_PER_PAGE = 10;
 
 const AdminOrders = () => {
-  const { orders, isLoading, updateOrderStatus } = useOrders();
+  // Use enhanced hook with selectedOrder state
+  const { orders, isLoading, updateOrderStatus, selectedOrder, selectOrder } = useOrders();
   const [filteredOrders, setFilteredOrders] = useState<Order[]>([]);
-  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'createdAt', direction: 'desc' });
@@ -228,24 +229,39 @@ const AdminOrders = () => {
 
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle>All Orders</CardTitle>
-          <div className="flex space-x-2 items-center">
-            <div className="relative">
-              <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search orders..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-[250px] pl-8"
-              />
+          <CardTitle>
+            {selectedOrder ? (
+              <div className="flex items-center">
+                <Button 
+                  variant="ghost" 
+                  className="mr-2 p-0 hover:bg-transparent"
+                  onClick={() => selectOrder(null)}
+                >
+                  <ArrowLeft className="h-4 w-4 mr-2" />
+                </Button>
+                Order Details
+              </div>
+            ) : 'All Orders'}
+          </CardTitle>
+          {!selectedOrder && (
+            <div className="flex space-x-2 items-center">
+              <div className="relative">
+                <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search orders..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="w-[250px] pl-8"
+                />
+              </div>
             </div>
-          </div>
+          )}
         </CardHeader>
         <CardContent>
           {selectedOrder ? (
             <OrderDetails 
               order={selectedOrder}
-              onClose={() => setSelectedOrder(null)}
+              onClose={() => selectOrder(null)}
               onStatusUpdate={updateOrderStatus}
               onPrint={printOrderDetails}
             />
@@ -255,7 +271,7 @@ const AdminOrders = () => {
                 orders={paginatedOrders}
                 onSort={setSortConfig}
                 sortConfig={sortConfig}
-                onRowClick={(order) => setSelectedOrder(order)}
+                onRowClick={(order) => selectOrder(order)}
                 onStatusUpdate={updateOrderStatus}
               />
               
