@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
 import AdminLayout from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
@@ -25,20 +24,31 @@ import {
   PaginationNext, 
   PaginationPrevious 
 } from "@/components/ui/pagination";
-import { sortData } from '@/lib/sorting';
+import { sortData, SortConfig } from '@/lib/sorting';
 import GenericTable from '@/components/GenericTable';
 
 const ITEMS_PER_PAGE = 10;
 
+interface Order {
+  id: string;
+  userId: string;
+  products: any[];
+  total: number;
+  status: string;
+  createdAt: string;
+  address?: any;
+  paymentMethod: string;
+  shippingDetails?: any;
+}
+
 const AdminOrders = () => {
-  const [orders, setOrders] = useState([]);
-  const [filteredOrders, setFilteredOrders] = useState([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [filteredOrders, setFilteredOrders] = useState<Order[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortConfig, setSortConfig] = useState({ key: 'createdAt', direction: 'desc' as 'desc' | 'asc' });
-  const navigate = useNavigate();
+  const [sortConfig, setSortConfig] = useState<SortConfig>({ key: 'createdAt', direction: 'desc' });
 
   useEffect(() => {
     fetchOrders();
@@ -227,7 +237,7 @@ const AdminOrders = () => {
     }
   };
 
-  const viewOrderDetails = (order) => {
+  const viewOrderDetails = (order: Order) => {
     setSelectedOrder(order);
   };
 
@@ -266,7 +276,7 @@ const AdminOrders = () => {
       key: 'userId',
       label: 'Customer',
       sortable: true,
-      render: (value: string, row: any) => row.shippingDetails?.name || value
+      render: (value: string, row: Order) => row.shippingDetails?.name || value
     },
     {
       key: 'total',
@@ -298,8 +308,8 @@ const AdminOrders = () => {
     {
       key: 'status',
       label: 'Actions',
-      render: (value: string, row: any) => (
-        <div onClick={(e) => e.stopPropagation()}>
+      render: (value: string, row: Order) => (
+        <div onClick={(e: React.MouseEvent) => e.stopPropagation()}>
           <Select
             defaultValue={value}
             onValueChange={(newValue) => handleStatusUpdate(row.id, newValue)}

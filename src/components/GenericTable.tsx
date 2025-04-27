@@ -15,7 +15,7 @@ interface Column {
   key: string;
   label: string;
   sortable?: boolean;
-  render?: (value: any) => React.ReactNode;
+  render?: (value: any, row?: any) => React.ReactNode;
 }
 
 interface GenericTableProps {
@@ -72,7 +72,7 @@ const GenericTable: React.FC<GenericTableProps> = ({
             >
               {columns.map((column) => (
                 <TableCell key={column.key}>
-                  {column.render ? column.render(row[column.key]) : row[column.key]}
+                  {column.render ? column.render(row[column.key], row) : row[column.key]}
                 </TableCell>
               ))}
             </TableRow>

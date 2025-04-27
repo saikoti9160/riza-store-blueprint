@@ -18,12 +18,12 @@ const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, on
     {
       key: 'thumbnailUrl',
       label: 'Image',
-      render: (value: string, product: Product) => (
+      render: (value: string, row: Product) => (
         <div className="w-12 h-12 bg-gray-100 rounded overflow-hidden">
           {value ? (
             <img
               src={value}
-              alt={product.name}
+              alt={row.name}
               className="w-full h-full object-cover"
             />
           ) : (
@@ -80,7 +80,10 @@ const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, on
           <Button
             variant="outline"
             size="sm"
-            onClick={() => onEditProduct(product)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onEditProduct(product);
+            }}
             className="h-8 w-8 p-0"
           >
             <Pencil className="h-4 w-4" />
@@ -89,7 +92,10 @@ const ProductList: React.FC<ProductListProps> = ({ products, onDeleteProduct, on
           <Button
             variant="outline"
             size="sm"
-            onClick={() => onDeleteProduct(id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              onDeleteProduct(id);
+            }}
             className="h-8 w-8 p-0 text-red-500 hover:text-red-600"
           >
             <Trash2 className="h-4 w-4" />
