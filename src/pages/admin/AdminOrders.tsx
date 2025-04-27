@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AdminLayout from '@/components/AdminLayout';
@@ -73,9 +74,7 @@ const AdminOrders = () => {
       const ordersSnapshot = await getDocs(ordersCollection);
       if (!ordersSnapshot.empty) {
         const ordersList = ordersSnapshot.docs.map(doc => {
-          const data = doc.data();
-          console.log(data);
-          
+          const data = doc.data();          
           return {
             id: doc.id,
             userId: data.userId,
@@ -118,6 +117,7 @@ const AdminOrders = () => {
     
     if (printWindow) {
       const orderDate = new Date(selectedOrder.createdAt).toLocaleDateString();
+      const shippingDetails = selectedOrder.shippingDetails || {};
       
       printWindow.document.write(`
         <!DOCTYPE html>
@@ -165,12 +165,20 @@ const AdminOrders = () => {
               <div>
                 <h3>Customer Information</h3>
                 <p><strong>Customer ID:</strong> ${selectedOrder.userId}</p>
-                ${selectedOrder.address ? `
-                <p><strong>Shipping Address:</strong></p>
-                <p>${selectedOrder.address.street || ''}, ${selectedOrder.address.city || ''}</p>
-                <p>${selectedOrder.address.state || ''}, ${selectedOrder.address.zip || ''}</p>
-                ` : '<p>No address provided</p>'}
+                ${shippingDetails ? `
+                <p><strong>Name:</strong> ${shippingDetails.name || 'N/A'}</p>
+                <p><strong>Email:</strong> ${shippingDetails.email || 'N/A'}</p>
+                <p><strong>Phone:</strong> ${shippingDetails.phone || 'N/A'}</p>
+                ` : '<p>No customer details provided</p>'}
               </div>
+            </div>
+            
+            <div>
+              <h3>Shipping Address</h3>
+              ${shippingDetails ? `
+              <p>${shippingDetails.address || 'N/A'}</p>
+              <p>${shippingDetails.city || 'N/A'}, ${shippingDetails.state || 'N/A'} ${shippingDetails.zip || 'N/A'}</p>
+              ` : '<p>No address provided</p>'}
             </div>
             
             <h3>Order Items</h3>
@@ -309,12 +317,25 @@ const AdminOrders = () => {
                 <div className="bg-accent/30 p-4 rounded-lg">
                   <h3 className="font-medium mb-2">Customer Information</h3>
                   <p className="text-sm mb-1"><span className="font-medium">ID:</span> {selectedOrder.userId}</p>
+                  {selectedOrder.shippingDetails && (
+                    <>
+                      <p className="text-sm mb-1"><span className="font-medium">Name:</span> {selectedOrder.shippingDetails.name || 'N/A'}</p>
+                      <p className="text-sm mb-1"><span className="font-medium">Email:</span> {selectedOrder.shippingDetails.email || 'N/A'}</p>
+                      <p className="text-sm mb-1"><span className="font-medium">Phone:</span> {selectedOrder.shippingDetails.phone || 'N/A'}</p>
+                    </>
+                  )}
                   <p className="text-sm mb-1"><span className="font-medium">Payment:</span> {selectedOrder.paymentMethod}</p>
                 </div>
                 
                 <div className="bg-accent/30 p-4 rounded-lg">
                   <h3 className="font-medium mb-2">Shipping Address</h3>
-                  {selectedOrder.address ? (
+                  {selectedOrder.shippingDetails ? (
+                    <div className="text-sm">
+                      <p className="mb-1">{selectedOrder.shippingDetails.address || 'N/A'}</p>
+                      <p className="mb-1">{selectedOrder.shippingDetails.city || 'N/A'}, {selectedOrder.shippingDetails.state || 'N/A'}</p>
+                      <p className="mb-1">{selectedOrder.shippingDetails.zip || 'N/A'}</p>
+                    </div>
+                  ) : selectedOrder.address ? (
                     <div className="text-sm">
                       <p className="mb-1">{selectedOrder.address.street || 'N/A'}</p>
                       <p className="mb-1">{selectedOrder.address.city || 'N/A'}, {selectedOrder.address.state || 'N/A'}</p>
@@ -408,7 +429,9 @@ const AdminOrders = () => {
                       >
                         <TableCell>{order.id.substring(0, 8)}</TableCell>
                         <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
-                        <TableCell>{order.userId}</TableCell>
+                        <TableCell>
+                          {order.shippingDetails?.name || order.userId}
+                        </TableCell>
                         <TableCell>₹{order.total.toFixed(2)}</TableCell>
                         <TableCell>
                           <span className={`px-2 py-1 rounded text-xs ${
@@ -423,11 +446,17 @@ const AdminOrders = () => {
                         </TableCell>
                         <TableCell>{order.paymentMethod}</TableCell>
                         <TableCell>
-                          {order.address ? (
+                          {order.shippingDetails ? (
                             <div className="text-sm">
-                              <p>{order.address.street}</p>
-                              <p>{order.address.city}, {order.address.state}</p>
-                              <p>{order.address.zip}</p>
+                              <p>{order.shippingDetails.address || 'N/A'}</p>
+                              <p>{order.shippingDetails.city || 'N/A'}, {order.shippingDetails.state || 'N/A'}</p>
+                              <p>{order.shippingDetails.zip || 'N/A'}</p>
+                            </div>
+                          ) : order.address ? (
+                            <div className="text-sm">
+                              <p>{order.address.street || 'N/A'}</p>
+                              <p>{order.address.city || 'N/A'}, {order.address.state || 'N/A'}</p>
+                              <p>{order.address.zip || 'N/A'}</p>
                             </div>
                           ) : (
                             <span className="text-muted-foreground">No address</span>
