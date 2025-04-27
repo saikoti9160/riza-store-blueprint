@@ -1,6 +1,5 @@
-
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import AdminLayout from '@/components/AdminLayout';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { collection, getDocs, doc, updateDoc } from 'firebase/firestore';
@@ -8,7 +7,8 @@ import { db } from '@/lib/firebase';
 import { toast } from 'sonner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Printer } from 'lucide-react';
+import { Printer, ArrowUpDown, Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
 import {
   Table,
   TableBody,
@@ -17,15 +17,54 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { 
+  Pagination, 
+  PaginationContent, 
+  PaginationItem, 
+  PaginationLink, 
+  PaginationNext, 
+  PaginationPrevious 
+} from "@/components/ui/pagination";
+import { sortData } from '@/lib/sorting';
+
+const ITEMS_PER_PAGE = 10;
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState([]);
+  const [filteredOrders, setFilteredOrders] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState(null);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [sortConfig, setSortConfig] = useState({ key: 'createdAt', direction: 'desc' });
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchOrders();
   }, []);
+
+  useEffect(() => {
+    let result = [...orders];
+    
+    if (searchQuery) {
+      result = result.filter(order => 
+        order.id.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        order.userId.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        order.status.toLowerCase().includes(searchQuery.toLowerCase())
+      );
+    }
+    
+    result = sortData(result, sortConfig);
+    
+    setFilteredOrders(result);
+  }, [orders, searchQuery, sortConfig]);
+
+  const handleSort = (key) => {
+    setSortConfig(current => ({
+      key,
+      direction: current.key === key && current.direction === 'asc' ? 'desc' : 'asc'
+    }));
+  };
 
   const fetchOrders = async () => {
     try {
@@ -184,6 +223,20 @@ const AdminOrders = () => {
     setSelectedOrder(null);
   };
 
+  const SortableHeader = ({ label, sortKey }) => (
+    <div 
+      className="flex items-center cursor-pointer" 
+      onClick={() => handleSort(sortKey)}
+    >
+      {label}
+      <ArrowUpDown className="ml-2 h-4 w-4" />
+    </div>
+  );
+
+  const totalPages = Math.ceil(filteredOrders.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedOrders = filteredOrders.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+
   return (
     <AdminLayout>
       <div className="mb-6">
@@ -194,25 +247,34 @@ const AdminOrders = () => {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <CardTitle>All Orders</CardTitle>
-          {selectedOrder && (
-            <div className="flex space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={closeOrderDetails}
-              >
-                Back to List
-              </Button>
-              <Button
-                onClick={printOrderDetails}
-                size="sm"
-                className="bg-riza-green hover:bg-riza-green/90 text-white flex items-center"
-              >
-                <Printer className="mr-2 h-4 w-4" />
-                Print Order
-              </Button>
-            </div>
-          )}
+          <div className="flex space-x-2 items-center">
+            <Input
+              placeholder="Search orders..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-[250px]"
+              icon={<Search className="h-4 w-4" />}
+            />
+            {selectedOrder && (
+              <div className="flex space-x-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setSelectedOrder(null)}
+                >
+                  Back to List
+                </Button>
+                <Button
+                  onClick={printOrderDetails}
+                  size="sm"
+                  className="bg-riza-green hover:bg-riza-green/90 text-white flex items-center"
+                >
+                  <Printer className="mr-2 h-4 w-4" />
+                  Print Order
+                </Button>
+              </div>
+            )}
+          </div>
         </CardHeader>
         <CardContent>
           {selectedOrder ? (
@@ -307,66 +369,119 @@ const AdminOrders = () => {
               </div>
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Order ID</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Total</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Payment</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {orders.map((order) => (
-                    <TableRow 
-                      key={order.id} 
-                      className="hover:bg-accent/50 cursor-pointer"
-                      onClick={() => viewOrderDetails(order)}
-                    >
-                      <TableCell>{order.id.substring(0, 8)}</TableCell>
-                      <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
-                      <TableCell>{order.userId}</TableCell>
-                      <TableCell>₹{order.total.toFixed(2)}</TableCell>
-                      <TableCell>
-                        <span className={`px-2 py-1 rounded text-xs ${
-                          order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                          order.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
-                          order.status === 'delivered' ? 'bg-green-100 text-green-800' :
-                          order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
-                          'bg-gray-100 text-gray-800'
-                        }`}>
-                          {order.status}
-                        </span>
-                      </TableCell>
-                      <TableCell>{order.paymentMethod}</TableCell>
-                      <TableCell>
-                        <div onClick={(e) => e.stopPropagation()}>
-                          <Select
-                            defaultValue={order.status}
-                            onValueChange={(value) => handleStatusUpdate(order.id, value)}
-                          >
-                            <SelectTrigger className="w-[130px]">
-                              <SelectValue placeholder="Status" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="pending">Pending</SelectItem>
-                              <SelectItem value="processing">Processing</SelectItem>
-                              <SelectItem value="shipped">Shipped</SelectItem>
-                              <SelectItem value="delivered">Delivered</SelectItem>
-                              <SelectItem value="cancelled">Cancelled</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      </TableCell>
+            <>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead onClick={() => handleSort('id')}>
+                        <SortableHeader label="Order ID" sortKey="id" />
+                      </TableHead>
+                      <TableHead>
+                        <SortableHeader label="Date" sortKey="createdAt" />
+                      </TableHead>
+                      <TableHead>
+                        <SortableHeader label="Customer" sortKey="userId" />
+                      </TableHead>
+                      <TableHead>
+                        <SortableHeader label="Total" sortKey="total" />
+                      </TableHead>
+                      <TableHead>
+                        <SortableHeader label="Status" sortKey="status" />
+                      </TableHead>
+                      <TableHead>Payment</TableHead>
+                      <TableHead>Shipping Address</TableHead>
+                      <TableHead>Actions</TableHead>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
+                  </TableHeader>
+                  <TableBody>
+                    {paginatedOrders.map((order) => (
+                      <TableRow 
+                        key={order.id} 
+                        className="hover:bg-accent/50 cursor-pointer"
+                        onClick={() => viewOrderDetails(order)}
+                      >
+                        <TableCell>{order.id.substring(0, 8)}</TableCell>
+                        <TableCell>{new Date(order.createdAt).toLocaleDateString()}</TableCell>
+                        <TableCell>{order.userId}</TableCell>
+                        <TableCell>₹{order.total.toFixed(2)}</TableCell>
+                        <TableCell>
+                          <span className={`px-2 py-1 rounded text-xs ${
+                            order.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
+                            order.status === 'shipped' ? 'bg-blue-100 text-blue-800' :
+                            order.status === 'delivered' ? 'bg-green-100 text-green-800' :
+                            order.status === 'cancelled' ? 'bg-red-100 text-red-800' :
+                            'bg-gray-100 text-gray-800'
+                          }`}>
+                            {order.status}
+                          </span>
+                        </TableCell>
+                        <TableCell>{order.paymentMethod}</TableCell>
+                        <TableCell>
+                          {order.address ? (
+                            <div className="text-sm">
+                              <p>{order.address.street}</p>
+                              <p>{order.address.city}, {order.address.state}</p>
+                              <p>{order.address.zip}</p>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">No address</span>
+                          )}
+                        </TableCell>
+                        <TableCell>
+                          <div onClick={(e) => e.stopPropagation()}>
+                            <Select
+                              defaultValue={order.status}
+                              onValueChange={(value) => handleStatusUpdate(order.id, value)}
+                            >
+                              <SelectTrigger className="w-[130px]">
+                                <SelectValue placeholder="Status" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="pending">Pending</SelectItem>
+                                <SelectItem value="processing">Processing</SelectItem>
+                                <SelectItem value="shipped">Shipped</SelectItem>
+                                <SelectItem value="delivered">Delivered</SelectItem>
+                                <SelectItem value="cancelled">Cancelled</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </div>
+              
+              <div className="mt-4 flex justify-center">
+                <Pagination>
+                  <PaginationContent>
+                    <PaginationItem>
+                      <PaginationPrevious 
+                        onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
+                        disabled={currentPage === 1}
+                      />
+                    </PaginationItem>
+                    {[...Array(totalPages)].map((_, i) => (
+                      <PaginationItem key={i + 1}>
+                        <PaginationLink
+                          onClick={() => setCurrentPage(i + 1)}
+                          isActive={currentPage === i + 1}
+                        >
+                          {i + 1}
+                        </PaginationLink>
+                      </PaginationItem>
+                    ))}
+                    <PaginationItem>
+                      <PaginationNext
+                        onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
+                        disabled={currentPage === totalPages}
+                      />
+                    </PaginationItem>
+                  </PaginationContent>
+                </Pagination>
+              </div>
+            </>
           )}
         </CardContent>
       </Card>
