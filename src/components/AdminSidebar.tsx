@@ -9,7 +9,8 @@ import {
   Settings,
   ShoppingCart,
   TrendingUp,
-  Home
+  Home,
+  Database
 } from 'lucide-react';
 import {
   Sidebar,
@@ -49,6 +50,11 @@ const AdminSidebar = () => {
       title: "Products",
       icon: Package,
       path: "/admin/products"
+    },
+    {
+      title: "Master Data",
+      icon: Database,
+      path: "/admin/master-data"
     },
     {
       title: "Payments",

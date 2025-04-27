@@ -1,4 +1,3 @@
-
 export type ProductCategory = 'clothing' | 'accessories' | 'electronics' | 'home' | 'beauty';
 
 export interface Product {
@@ -35,4 +34,32 @@ export interface ProductVariant {
   additionalPrice: number;
   imageUrl?: string;
   imageFile?: File | null;
+}
+
+// Master data types
+export interface MasterDataCategory {
+  id: string;
+  name: string;
+  slug: string;
+  active: boolean;
+}
+
+export interface MasterDataColor {
+  id: string;
+  name: string;
+  hexCode: string;
+  active: boolean;
+}
+
+export interface MasterDataSize {
+  id: string;
+  name: string;
+  sortOrder: number;
+  active: boolean;
+}
+
+export interface MasterData {
+  categories: MasterDataCategory[];
+  colors: MasterDataColor[];
+  sizes: MasterDataSize[];
 }
