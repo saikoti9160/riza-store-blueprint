@@ -63,3 +63,15 @@ export interface MasterData {
   colors: MasterDataColor[];
   sizes: MasterDataSize[];
 }
+
+export interface Order {
+  id: string;
+  userId: string;
+  products: any[];
+  total: number;
+  status: string;
+  createdAt: string;
+  address?: any;
+  paymentMethod: string;
+  shippingDetails?: any;
+}
