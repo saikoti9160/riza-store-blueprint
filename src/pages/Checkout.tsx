@@ -64,23 +64,27 @@ const Checkout = () => {
     try {
       setIsProcessing(true);
       
+      // Prepare shipping details
+      const shippingDetails = {
+        name,
+        email,
+        phone,
+        address,
+        city,
+        state,
+        zip
+      };
+      
       // Prepare order data
       const orderData = {
         userId: currentUser?.uid || 'guest',
         products: orderItems.map(item => ({
           productId: item.product.id,
+          name: item.product.name,
           quantity: item.quantity,
           price: item.product.price
         })),
-        shippingDetails: {
-          name,
-          email,
-          phone,
-          address,
-          city,
-          state,
-          zip
-        },
+        shippingDetails,
         total,
         subtotal,
         shippingFee,
