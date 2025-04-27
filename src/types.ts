@@ -34,4 +34,5 @@ export interface ProductVariant {
   stock: number;
   additionalPrice: number;
   imageUrl?: string;
+  imageFile?: File | null;
 }

@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableHeader, TableBody, TableFooter, TableHead, TableRow, TableCell } from '@/components/ui/table';
-import { Edit, Trash, AlertCircle } from 'lucide-react';
+import { Edit, Trash, AlertCircle, Image } from 'lucide-react';
 import { toast } from 'sonner';
 import { ProductVariant } from '@/types';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -29,6 +29,8 @@ const emptyVariant: ProductVariant = {
   size: '',
   stock: 0,
   additionalPrice: 0,
+  imageFile: null,
+  imageUrl: '',
 };
 
 const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) => {
@@ -111,6 +113,17 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
       if (editIndex === index) {
         resetForm();
       }
+    }
+  };
+
+  const handleVariantImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setVariant(prev => ({
+        ...prev,
+        imageFile: file,
+        imageUrl: URL.createObjectURL(file)
+      }));
     }
   };
 
@@ -214,6 +227,25 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
             step="0.01"
           />
         </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <Label htmlFor="variantImage">Variant Image</Label>
+          <Input
+            id="variantImage"
+            type="file"
+            accept="image/*"
+            onChange={handleVariantImageChange}
+          />
+          {variant.imageUrl && (
+            <div className="mt-2">
+              <img 
+                src={variant.imageUrl} 
+                alt="Variant preview" 
+                className="h-32 w-32 object-cover border rounded-md"
+              />
+            </div>
+          )}
+        </div>
       </div>
       
       <div>
@@ -246,6 +278,7 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
                 <TableHead>Size</TableHead>
                 <TableHead>Stock</TableHead>
                 <TableHead>Additional Price</TableHead>
+                <TableHead>Image</TableHead>
                 <TableHead className="text-right">Actions</TableHead>
               </TableRow>
             </TableHeader>
@@ -256,6 +289,19 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
                   <TableCell>{v.size}</TableCell>
                   <TableCell>{v.stock}</TableCell>
                   <TableCell>₹{v.additionalPrice}</TableCell>
+                  <TableCell>
+                    {v.imageUrl ? (
+                      <img 
+                        src={v.imageUrl} 
+                        alt={`${v.color} ${v.size}`} 
+                        className="h-10 w-10 object-cover rounded-sm"
+                      />
+                    ) : (
+                      <div className="h-10 w-10 bg-gray-100 rounded-sm flex items-center justify-center">
+                        <Image className="h-4 w-4 text-gray-400" />
+                      </div>
+                    )}
+                  </TableCell>
                   <TableCell className="text-right">
                     <Button
                       variant="ghost"
@@ -281,7 +327,7 @@ const VariantsForm: React.FC<VariantsFormProps> = ({ variants, setVariants }) =>
             </TableBody>
             <TableFooter>
               <TableRow>
-                <TableCell colSpan={5}>
+                <TableCell colSpan={6}>
                   Total Variants: {variants.length}
                 </TableCell>
               </TableRow>

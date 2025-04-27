@@ -1,3 +1,4 @@
+
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useCart } from "@/contexts/CartContext";
@@ -15,10 +16,14 @@ const ProductCard = ({ product }: ProductCardProps) => {
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
+    
+    // If the product has variants with images, use the first variant's image as a fallback
+    const firstVariantWithImage = product.variants.find(v => v.imageUrl);
+    
     const cartProduct = {
       ...product,
-      imageUrl: product.imageUrl || product.thumbnailUrl, // Always provide imageUrl
-      price: product.price || product.basePrice // Ensure price is always set
+      imageUrl: product.imageUrl || firstVariantWithImage?.imageUrl || product.thumbnailUrl, 
+      price: product.price || product.basePrice
     };
     addToCart(cartProduct, 1);
   };

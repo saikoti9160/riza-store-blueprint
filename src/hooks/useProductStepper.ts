@@ -80,6 +80,25 @@ export const useProductStepper = ({ editingProduct, onClose }: UseProductStepper
         thumbnailUrl = await uploadImage(basicInfo.thumbnailImage);
       }
 
+      // Process variant images
+      const updatedVariants = await Promise.all(
+        variants.map(async (variant) => {
+          let variantImageUrl = variant.imageUrl || '';
+          
+          if (variant.imageFile) {
+            variantImageUrl = await uploadImage(variant.imageFile);
+          }
+          
+          return {
+            color: variant.color,
+            size: variant.size,
+            stock: Number(variant.stock),
+            additionalPrice: Number(variant.additionalPrice),
+            imageUrl: variantImageUrl
+          };
+        })
+      );
+
       const productData = {
         name: basicInfo.name,
         description: basicInfo.description,
@@ -87,13 +106,7 @@ export const useProductStepper = ({ editingProduct, onClose }: UseProductStepper
         basePrice: basicInfo.basePrice,
         thumbnailUrl: thumbnailUrl,
         featured: basicInfo.featured,
-        variants: variants.map(variant => ({
-          color: variant.color,
-          size: variant.size,
-          stock: Number(variant.stock),
-          additionalPrice: Number(variant.additionalPrice),
-          imageUrl: variant.imageUrl || ''
-        })),
+        variants: updatedVariants,
         createdAt: new Date().toISOString(),
       };
 
@@ -124,4 +137,3 @@ export const useProductStepper = ({ editingProduct, onClose }: UseProductStepper
     handleSave,
   };
 };
-
