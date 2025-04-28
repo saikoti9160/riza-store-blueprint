@@ -56,7 +56,7 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <h3 className="font-medium">Email</h3>
-                  <p className="text-gray-600">mounik.rdg@gmail.com</p>
+                  <p className="text-gray-600">hello@rizastore.com</p>
                 </div>
               </div>
               
@@ -68,7 +68,7 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <h3 className="font-medium">Phone</h3>
-                  <p className="text-gray-600">+91 7997696962</p>
+                  <p className="text-gray-600">+1 (555) 123-4567</p>
                 </div>
               </div>
               
@@ -81,10 +81,7 @@ const ContactPage = () => {
                 </div>
                 <div>
                   <h3 className="font-medium">Address</h3>
-                  <p className="text-gray-600">D.no:10/2/211/14,
-Teachers colony,ward10
-RAYADURG, ANDHRA PRADESH 515865
-India</p>
+                  <p className="text-gray-600">123 Eco Street, Sustainable City, SC 12345</p>
                 </div>
               </div>
             </div>
