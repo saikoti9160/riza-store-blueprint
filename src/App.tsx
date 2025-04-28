@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,6 +9,35 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { CartProvider } from "./contexts/CartContext";
 import { MasterDataProvider } from "./contexts/MasterDataContext";
 import ForgotPassword from "./pages/ForgotPassword";
+
+// Import all page components
+import Index from "./pages/Index";
+import Shop from "./pages/Shop";
+import ProductDetail from "./pages/ProductDetail";
+import SignIn from "./pages/SignIn";
+import SignUp from "./pages/SignUp";
+import Profile from "./pages/Profile";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminOrders from "./pages/admin/AdminOrders";
+import AdminProducts from "./pages/admin/AdminProducts";
+import AdminMasterData from "./pages/admin/AdminMasterData";
+import PrintProductDetails from "./pages/admin/PrintProductDetails";
+import AdminPayments from "./pages/admin/AdminPayments";
+import AdminCustomers from "./pages/admin/AdminCustomers";
+import AdminAnalytics from "./pages/admin/AdminAnalytics";
+import AdminSettings from "./pages/admin/AdminSettings";
+import BrandPage from "./pages/BrandPage";
+import AboutPage from "./pages/AboutPage";
+import ContactPage from "./pages/ContactPage";
+import TermsPage from "./pages/TermsPage";
+import PrivacyPage from "./pages/PrivacyPage";
+import ShippingPage from "./pages/ShippingPage";
+import RefundPolicy from "./pages/RefundPolicy";
+import Checkout from "./pages/Checkout";
+import Cart from "./pages/Cart";
+import OrderSuccess from "./pages/OrderSuccess";
+import WelcomePage from "./pages/WelcomePage";
+import NotFound from "./pages/NotFound";
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -29,7 +59,7 @@ const ProtectedRoute = ({ children, requireAdmin = false }: ProtectedRouteProps)
   return <>{children}</>;
 };
 
-const AdminRoute = ({ children }) => {
+const AdminRoute = ({ children }: { children: React.ReactNode }) => {
   return (
     <ProtectedRoute requireAdmin={true}>
       {children}
