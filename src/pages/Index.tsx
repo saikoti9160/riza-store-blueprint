@@ -1,3 +1,4 @@
+
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { Card, CardContent, CardFooter } from "@/components/ui/card";
@@ -6,9 +7,14 @@ import { Link } from "react-router-dom";
 import { useFeaturedProducts } from "@/hooks/useProducts";
 import { Award, BadgeCheck, Circle, Medal } from "lucide-react";
 import { motion } from "framer-motion";
+import { toast } from "sonner";
 
 const Index = () => {
   const { products: featuredProducts, loading, error } = useFeaturedProducts(4);
+  
+  const handleOrderNow = () => {
+    toast.success("Thank you for your interest! We'll be in touch soon.");
+  };
   
   return (
     <div className="min-h-screen bg-white">
@@ -239,8 +245,11 @@ const Index = () => {
                 placeholder="Enter your email"
                 className="px-6 py-3 rounded-full bg-white/10 text-white placeholder:text-white/60 border border-white/20 focus:outline-none focus:border-white/40"
               />
-              <Button className="bg-white text-riza-brown hover:bg-white/90 px-8 rounded-full">
-                Subscribe
+              <Button 
+                className="bg-white text-riza-brown hover:bg-white/90 px-8 rounded-full"
+                onClick={handleOrderNow}
+              >
+                Order Now
               </Button>
             </div>
           </motion.div>
