@@ -7,7 +7,7 @@ import ImpactSection from "@/components/home/ImpactSection";
 import ProcessSection from "@/components/home/ProcessSection";
 import NewsletterSection from "@/components/home/NewsletterSection";
 import AboutSection from "@/components/home/AboutSection";
-import HomeFooter from "@/components/home/HomeFooter";
+import Footer from "@/components/shared/Footer";
 
 const Index = () => {
   return (
@@ -34,7 +34,7 @@ const Index = () => {
       <AboutSection />
       
       {/* Footer */}
-      <HomeFooter />
+      <Footer variant="simple" />
     </div>
   );
 };
