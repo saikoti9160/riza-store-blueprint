@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { toast } from 'sonner';
 import { Navbar } from '@/components/Navbar';
 import { Mail } from 'lucide-react';
+import Footer from '@/components/shared/Footer';
 
 const ForgotPassword = () => {
   const [email, setEmail] = useState('');
@@ -36,9 +37,9 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white flex flex-col overflow-x-hidden">
       <Navbar />
-      <div className="container mx-auto px-4 py-12">
+      <div className="container mx-auto px-4 py-12 flex-grow">
         <div className="max-w-md mx-auto bg-riza-beige p-8 rounded-lg shadow-md">
           <h1 className="font-playfair text-3xl text-riza-brown mb-6 text-center">Reset Password</h1>
           
@@ -79,6 +80,7 @@ const ForgotPassword = () => {
           </div>
         </div>
       </div>
+      <Footer variant="simple" />
     </div>
   );
 };

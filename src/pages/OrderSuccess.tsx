@@ -3,12 +3,13 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Navbar } from '@/components/Navbar';
 import { Button } from '@/components/ui/button';
+import Footer from '@/components/shared/Footer';
 
 const OrderSuccess = () => {
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white flex flex-col overflow-x-hidden">
       <Navbar />
-      <div className="container mx-auto px-4 py-12 text-center">
+      <div className="container mx-auto px-4 py-12 text-center flex-grow">
         <div className="max-w-md mx-auto">
           <div className="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
             <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" className="w-12 h-12 text-green-600">
@@ -55,6 +56,7 @@ const OrderSuccess = () => {
           </div>
         </div>
       </div>
+      <Footer variant="simple" />
     </div>
   );
 };
