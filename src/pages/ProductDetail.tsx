@@ -6,9 +6,12 @@ import { Button } from '@/components/ui/button';
 import { useProduct } from '@/hooks/useProducts';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
+import { useWishlist } from '@/contexts/WishlistContext';
 import { toast } from 'sonner';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, Heart } from 'lucide-react';
 import { ProductVariant } from '@/types';
+import ProductReviews from '@/components/product/ProductReviews';
+import Footer from '@/components/shared/Footer';
 
 const ProductDetail = () => {
   const { productId } = useParams<{ productId: string }>();
@@ -21,6 +24,7 @@ const ProductDetail = () => {
   const navigate = useNavigate();
   const { currentUser } = useAuth();
   const { addToCart } = useCart();
+  const { addToWishlist, removeFromWishlist, isInWishlist } = useWishlist();
 
   // Handle initial variant selection and image
   useEffect(() => {
@@ -127,6 +131,26 @@ const ProductDetail = () => {
     await addToCart(cartProduct, quantity);
   };
 
+  const toggleWishlist = () => {
+    if (!product) return;
+    
+    if (isInWishlist(product.id)) {
+      removeFromWishlist(product.id);
+    } else {
+      // Calculate the final price with variant additional price if selected
+      const variantPrice = selectedVariant?.additionalPrice || 0;
+      const finalPrice = (product.basePrice || 0) + variantPrice;
+      
+      const wishlistProduct = {
+        ...product,
+        imageUrl: currentImageUrl || product.thumbnailUrl,
+        price: finalPrice
+      };
+      
+      addToWishlist(wishlistProduct);
+    }
+  };
+
   // Extract unique colors and sizes from variants
   const uniqueColors = product?.variants 
     ? Array.from(new Set(product.variants.map(v => v.color)))
@@ -196,7 +220,17 @@ const ProductDetail = () => {
             
             {/* Product Details */}
             <div>
-              <h1 className="font-playfair text-3xl text-riza-brown mb-4">{product?.name}</h1>
+              <div className="flex justify-between items-start mb-2">
+                <h1 className="font-playfair text-3xl text-riza-brown">{product?.name}</h1>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={toggleWishlist}
+                  className={isInWishlist(product.id) ? "text-red-500 hover:text-red-700" : "text-gray-400 hover:text-red-500"}
+                >
+                  <Heart className={`h-6 w-6 ${isInWishlist(product.id) ? "fill-red-500" : ""}`} />
+                </Button>
+              </div>
               
               <p className="text-2xl font-medium mb-4">₹{finalPrice.toFixed(2)}</p>
               
@@ -324,8 +358,14 @@ const ProductDetail = () => {
               </div>
             </div>
           </div>
+          
+          {/* Product Reviews Section */}
+          <div className="mt-16">
+            <ProductReviews productId={product.id} />
+          </div>
         </div>
       </div>
+      <Footer variant="simple" />
     </div>
   );
 };

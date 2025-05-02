@@ -10,7 +10,8 @@ import {
   ShoppingCart,
   TrendingUp,
   Home,
-  Database
+  Database,
+  Tag
 } from 'lucide-react';
 import {
   Sidebar,
@@ -55,6 +56,11 @@ const AdminSidebar = () => {
       title: "Master Data",
       icon: Database,
       path: "/admin/master-data"
+    },
+    {
+      title: "Coupons",
+      icon: Tag,
+      path: "/admin/coupons"
     },
     {
       title: "Payments",
