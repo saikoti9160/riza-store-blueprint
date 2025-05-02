@@ -16,7 +16,7 @@ import Footer from '@/components/shared/Footer';
 const Checkout = () => {
   const { currentUser } = useAuth();
   const { cart, cartTotal, clearCart } = useCart();
-  const { calculateShippingFee } = useShippingSettings();
+  const { calculateShippingFee, settings } = useShippingSettings();
   const navigate = useNavigate();
   
   const [name, setName] = useState('');
@@ -278,9 +278,9 @@ const Checkout = () => {
               <span>₹{total.toFixed(2)}</span>
             </div>
             
-            {subtotal < (calculateShippingFee === 0 ? 0 : calculateShippingFee) && (
+            {subtotal < settings.freeShippingThreshold && (
               <p className="mt-4 text-sm text-green-700">
-                Add ₹{((calculateShippingFee === 0 ? 0 : calculateShippingFee) - subtotal).toFixed(2)} more to get free shipping!
+                Add ₹{(settings.freeShippingThreshold - subtotal).toFixed(2)} more to get free shipping!
               </p>
             )}
           </div>
