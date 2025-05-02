@@ -8,12 +8,15 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { useAuth } from '@/contexts/AuthContext';
 import { useCart } from '@/contexts/CartContext';
+import { useShippingSettings } from '@/hooks/useShippingSettings';
 import { addOrder } from '@/lib/firebase';
 import { toast } from 'sonner';
+import Footer from '@/components/shared/Footer';
 
 const Checkout = () => {
   const { currentUser } = useAuth();
   const { cart, cartTotal, clearCart } = useCart();
+  const { calculateShippingFee } = useShippingSettings();
   const navigate = useNavigate();
   
   const [name, setName] = useState('');
@@ -28,8 +31,8 @@ const Checkout = () => {
   const [orderItems, setOrderItems] = useState<any[]>([]);
   const [subtotal, setSubtotal] = useState(0);
   
-  // Calculate totals
-  const shippingFee = subtotal >= 999 ? 0 : 99;
+  // Calculate shipping fee using the hook
+  const shippingFee = calculateShippingFee(subtotal);
   const total = subtotal + shippingFee;
   
   useEffect(() => {
@@ -112,7 +115,7 @@ const Checkout = () => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white overflow-x-hidden">
       <Navbar />
       <div className="container mx-auto px-4 py-12">
         <h1 className="font-playfair text-3xl text-riza-brown mb-8 text-center">Checkout</h1>
@@ -275,14 +278,15 @@ const Checkout = () => {
               <span>₹{total.toFixed(2)}</span>
             </div>
             
-            {subtotal < 999 && (
+            {subtotal < (calculateShippingFee === 0 ? 0 : calculateShippingFee) && (
               <p className="mt-4 text-sm text-green-700">
-                Add ₹{(999 - subtotal).toFixed(2)} more to get free shipping!
+                Add ₹{((calculateShippingFee === 0 ? 0 : calculateShippingFee) - subtotal).toFixed(2)} more to get free shipping!
               </p>
             )}
           </div>
         </div>
       </div>
+      <Footer variant="simple" />
     </div>
   );
 };
