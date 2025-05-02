@@ -1,261 +1,205 @@
-import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { Navbar } from "@/components/Navbar";
-import { useCart } from "@/contexts/CartContext";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { 
-  Table, 
-  TableBody, 
-  TableCaption, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
-import { TrashIcon, MinusIcon, PlusIcon, ShoppingCart } from "lucide-react";
-import { motion } from "framer-motion";
+
+import { useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import { Navbar } from '@/components/Navbar';
+import { useCart } from '@/contexts/CartContext';
+import { useShippingSettings } from '@/hooks/useShippingSettings';
+import { Button } from '@/components/ui/button';
+import Footer from '@/components/shared/Footer';
+import { ShoppingCart, Plus, Minus, Trash2 } from 'lucide-react';
 
 const Cart = () => {
   const { 
     cart, 
+    cartTotal, 
+    finalTotal,
     removeFromCart, 
     updateQuantity, 
-    clearCart, 
-    cartTotal,
+    clearCart,
     discountAmount,
-    finalTotal,
     appliedCoupon,
     applyCoupon,
-    removeCoupon
+    removeCoupon,
   } = useCart();
   
-  const [couponCode, setCouponCode] = useState("");
-  const [isApplyingCoupon, setIsApplyingCoupon] = useState(false);
-  const navigate = useNavigate();
+  const { calculateShippingFee, settings } = useShippingSettings();
+  const shippingFee = calculateShippingFee(cartTotal);
+  const total = finalTotal + shippingFee;
   
-  const handleQuantityChange = (productId: string, newQuantity: number) => {
-    if (newQuantity < 1) return;
-    updateQuantity(productId, newQuantity);
+  useEffect(() => {
+    // Scroll to top when component mounts
+    window.scrollTo(0, 0);
+  }, []);
+  
+  const handleIncreaseQuantity = (productId: string, currentQuantity: number) => {
+    updateQuantity(productId, currentQuantity + 1);
   };
   
-  const handleCouponSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!couponCode.trim()) return;
-    
-    setIsApplyingCoupon(true);
-    const success = await applyCoupon(couponCode);
-    if (success) {
-      setCouponCode("");
+  const handleDecreaseQuantity = (productId: string, currentQuantity: number) => {
+    if (currentQuantity > 1) {
+      updateQuantity(productId, currentQuantity - 1);
+    } else {
+      removeFromCart(productId);
     }
-    setIsApplyingCoupon(false);
-  };
-  
-  const handleRemoveCoupon = () => {
-    removeCoupon();
-  };
-  
-  const handleCheckout = () => {
-    navigate('/checkout');
   };
   
   if (cart.length === 0) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-white flex flex-col">
         <Navbar />
-        <div className="container mx-auto px-4 py-24">
-          <div className="max-w-2xl mx-auto text-center">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5 }}
-            >
-              <div className="mb-8 flex justify-center">
-                <ShoppingCart className="w-24 h-24 text-gray-300" />
-              </div>
-              <h1 className="font-playfair text-3xl mb-4">Your Cart is Empty</h1>
-              <p className="text-gray-600 mb-8">
-                Looks like you haven't added any items to your cart yet.
-              </p>
-              <Link to="/shop">
-                <Button className="bg-riza-brown text-white hover:bg-riza-brown/90 px-10 py-6 text-lg rounded-full">
-                  Start Shopping
-                </Button>
-              </Link>
-            </motion.div>
+        <div className="flex-grow flex items-center justify-center py-16 px-4">
+          <div className="text-center max-w-md">
+            <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6">
+              <ShoppingCart className="h-8 w-8 text-gray-400" />
+            </div>
+            <h1 className="text-2xl font-medium mb-2">Your cart is empty</h1>
+            <p className="text-gray-500 mb-6">
+              Looks like you haven't added any products to your cart yet.
+            </p>
+            <Link to="/shop">
+              <Button className="bg-riza-brown text-white hover:bg-riza-brown/90">
+                Start Shopping
+              </Button>
+            </Link>
           </div>
         </div>
+        <Footer variant="simple" />
       </div>
     );
   }
   
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-white flex flex-col overflow-x-hidden">
       <Navbar />
-      <div className="container mx-auto px-4 py-24">
-        <h1 className="font-playfair text-3xl md:text-4xl text-riza-brown mb-8">Your Cart</h1>
+      <div className="container mx-auto px-4 py-12 flex-grow">
+        <h1 className="font-playfair text-3xl text-riza-brown mb-8 text-center">Your Cart</h1>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Cart Items */}
           <div className="lg:col-span-2">
-            <div className="bg-white rounded-lg shadow-sm border overflow-hidden">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-[120px]">Product</TableHead>
-                    <TableHead>Details</TableHead>
-                    <TableHead>Price</TableHead>
-                    <TableHead>Quantity</TableHead>
-                    <TableHead>Subtotal</TableHead>
-                    <TableHead className="w-[50px]">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                
-                <TableBody>
+            <div className="bg-white rounded-lg shadow overflow-hidden">
+              <table className="w-full">
+                <thead className="bg-gray-50 border-b">
+                  <tr>
+                    <th className="text-left py-3 px-4">Product</th>
+                    <th className="text-center py-3 px-4">Quantity</th>
+                    <th className="text-right py-3 px-4">Total</th>
+                  </tr>
+                </thead>
+                <tbody>
                   {cart.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>
-                        <div className="w-24 h-24 bg-gray-100 rounded overflow-hidden">
-                          <img 
-                            src={item.imageUrl || 'https://placehold.co/150x150?text=Product'} 
-                            alt={item.name} 
-                            className="w-full h-full object-cover"
-                          />
-                        </div>
-                      </TableCell>
-                      <TableCell>
-                        <div>
-                          <h3 className="font-medium">{item.name}</h3>
-                          {item.color && <p className="text-sm text-gray-500">Color: {item.color}</p>}
-                          {item.size && <p className="text-sm text-gray-500">Size: {item.size}</p>}
-                        </div>
-                      </TableCell>
-                      <TableCell>₹{item.price.toFixed(2)}</TableCell>
-                      <TableCell>
+                    <tr key={item.id} className="border-b">
+                      <td className="py-4 px-4">
                         <div className="flex items-center">
-                          <button
-                            onClick={() => handleQuantityChange(item.id, item.quantity - 1)}
+                          <div className="h-16 w-16 flex-shrink-0 bg-gray-100 rounded overflow-hidden mr-4">
+                            <img 
+                              src={item.imageUrl || "https://placehold.co/100x100?text=Product"}
+                              alt={item.name}
+                              className="h-full w-full object-cover"
+                            />
+                          </div>
+                          <div>
+                            <h3 className="font-medium text-sm sm:text-base">{item.name}</h3>
+                            <p className="text-gray-500 text-sm">₹{item.price.toFixed(2)}</p>
+                          </div>
+                        </div>
+                      </td>
+                      <td className="py-4 px-4">
+                        <div className="flex items-center justify-center space-x-2">
+                          <button 
+                            onClick={() => handleDecreaseQuantity(item.id, item.quantity)}
                             className="p-1 hover:bg-gray-100 rounded"
                           >
-                            <MinusIcon className="h-4 w-4" />
+                            <Minus className="h-4 w-4" />
                           </button>
-                          <span className="mx-3">{item.quantity}</span>
-                          <button
-                            onClick={() => handleQuantityChange(item.id, item.quantity + 1)}
+                          <span className="w-8 text-center">{item.quantity}</span>
+                          <button 
+                            onClick={() => handleIncreaseQuantity(item.id, item.quantity)}
                             className="p-1 hover:bg-gray-100 rounded"
                           >
-                            <PlusIcon className="h-4 w-4" />
+                            <Plus className="h-4 w-4" />
                           </button>
                         </div>
-                      </TableCell>
-                      <TableCell className="font-medium">
-                        ₹{(item.price * item.quantity).toFixed(2)}
-                      </TableCell>
-                      <TableCell>
-                        <button
-                          onClick={() => removeFromCart(item.id)}
-                          className="text-red-500 hover:text-red-700"
-                        >
-                          <TrashIcon className="h-5 w-5" />
-                        </button>
-                      </TableCell>
-                    </TableRow>
+                      </td>
+                      <td className="py-4 px-4 text-right">
+                        <div className="flex justify-end items-center">
+                          <span className="mr-4">₹{(item.price * item.quantity).toFixed(2)}</span>
+                          <button 
+                            onClick={() => removeFromCart(item.id)}
+                            className="text-red-500 hover:text-red-700"
+                          >
+                            <Trash2 className="h-5 w-5" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
                   ))}
-                </TableBody>
-              </Table>
-              
-              <div className="p-4 border-t flex justify-between items-center">
+                </tbody>
+              </table>
+              <div className="p-4 border-t flex justify-between">
                 <Button 
-                  variant="outline" 
-                  onClick={clearCart}
-                  className="text-red-500 border-red-500 hover:bg-red-50"
+                  variant="ghost" 
+                  onClick={() => clearCart()}
+                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
                 >
                   Clear Cart
                 </Button>
                 <Link to="/shop">
-                  <Button variant="outline">Continue Shopping</Button>
+                  <Button variant="outline">
+                    Continue Shopping
+                  </Button>
                 </Link>
               </div>
             </div>
           </div>
           
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg shadow-sm border p-6 sticky top-24">
+          {/* Order Summary */}
+          <div>
+            <div className="bg-riza-beige p-6 rounded-lg sticky top-24">
               <h2 className="font-playfair text-xl mb-4">Order Summary</h2>
               
-              <div className="space-y-3 mb-6">
+              <div className="space-y-2 text-sm border-b pb-4 mb-4">
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Subtotal</span>
+                  <span>Subtotal</span>
                   <span>₹{cartTotal.toFixed(2)}</span>
                 </div>
                 
                 {appliedCoupon && (
                   <div className="flex justify-between text-green-600">
-                    <span>Discount ({appliedCoupon.discountPercent}%)</span>
+                    <span>Discount ({appliedCoupon.code})</span>
                     <span>-₹{discountAmount.toFixed(2)}</span>
                   </div>
                 )}
                 
-                <div className="border-t pt-3 flex justify-between font-semibold">
-                  <span>Total</span>
-                  <span className="text-lg">₹{finalTotal.toFixed(2)}</span>
+                <div className="flex justify-between">
+                  <span>Shipping</span>
+                  <span>{shippingFee === 0 ? 'Free' : `₹${shippingFee.toFixed(2)}`}</span>
                 </div>
               </div>
               
-              {appliedCoupon ? (
-                <div className="mb-6 bg-green-50 p-3 rounded-md border border-green-200">
-                  <div className="flex justify-between items-center">
-                    <div>
-                      <p className="text-green-700 text-sm font-medium">
-                        Coupon: {appliedCoupon.code}
-                      </p>
-                      <p className="text-green-600 text-xs">
-                        {appliedCoupon.discountPercent}% discount applied
-                      </p>
-                    </div>
-                    <Button 
-                      variant="ghost" 
-                      size="sm"
-                      onClick={handleRemoveCoupon}
-                      className="text-red-500 h-8"
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                </div>
-              ) : (
-                <form onSubmit={handleCouponSubmit} className="mb-6">
-                  <p className="text-sm mb-2">Have a coupon?</p>
-                  <div className="flex gap-2">
-                    <Input 
-                      value={couponCode}
-                      onChange={(e) => setCouponCode(e.target.value)}
-                      placeholder="Enter coupon code"
-                      className="flex-1"
-                    />
-                    <Button 
-                      type="submit" 
-                      variant="outline"
-                      disabled={isApplyingCoupon || !couponCode.trim()}
-                    >
-                      Apply
-                    </Button>
-                  </div>
-                  <p className="text-xs text-gray-500 mt-1">
-                    Try: WELCOME10, RIZA20, or SUMMER15
-                  </p>
-                </form>
+              <div className="flex justify-between font-medium text-lg mb-6">
+                <span>Total</span>
+                <span>₹{total.toFixed(2)}</span>
+              </div>
+              
+              <Link to="/checkout">
+                <Button className="w-full bg-riza-brown text-white hover:bg-riza-brown/90 mb-4">
+                  Proceed to Checkout
+                </Button>
+              </Link>
+              
+              {cartTotal < settings.freeShippingThreshold && shippingFee > 0 && (
+                <p className="text-sm text-green-700 text-center mt-2">
+                  Add ₹{(settings.freeShippingThreshold - cartTotal).toFixed(2)} more to get free shipping!
+                </p>
               )}
               
-              <Button 
-                onClick={handleCheckout}
-                className="w-full bg-riza-brown hover:bg-riza-brown/90 text-white"
-              >
-                Proceed to Checkout
-              </Button>
+              {/* Coupon code section - could be implemented in the future */}
             </div>
           </div>
         </div>
       </div>
+      <Footer variant="simple" />
     </div>
   );
 };

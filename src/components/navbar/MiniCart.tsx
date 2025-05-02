@@ -1,7 +1,8 @@
 
 import React from "react";
-import { Link, useNavigate } from "react-router-dom"; // Add useNavigate
+import { Link, useNavigate } from "react-router-dom";
 import { useCart } from "@/contexts/CartContext";
+import { useShippingSettings } from '@/hooks/useShippingSettings';
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { ShoppingCart, X, Plus, Minus } from "lucide-react";
@@ -19,7 +20,8 @@ export const MiniCart = () => {
     setIsCartOpen
   } = useCart();
   
-  const navigate = useNavigate(); // Add navigation hook
+  const { calculateShippingFee, settings } = useShippingSettings();
+  const navigate = useNavigate();
 
   const handleIncreaseQuantity = (productId: string, currentQuantity: number) => {
     updateQuantity(productId, currentQuantity + 1);
@@ -37,6 +39,9 @@ export const MiniCart = () => {
     setIsCartOpen(false);
     navigate('/checkout');
   };
+
+  // Get shipping fee based on cart total
+  const shippingFee = calculateShippingFee(cartTotal);
 
   if (!isCartOpen) return null;
 
@@ -126,10 +131,21 @@ export const MiniCart = () => {
               </div>
             )}
             
+            <div className="flex justify-between text-sm mb-1">
+              <span>Shipping:</span>
+              <span>{shippingFee === 0 ? 'Free' : `₹${shippingFee.toFixed(2)}`}</span>
+            </div>
+            
             <div className="flex justify-between mt-2 font-medium">
               <span>Total:</span>
-              <span>₹{finalTotal.toFixed(2)}</span>
+              <span>₹{(finalTotal + shippingFee).toFixed(2)}</span>
             </div>
+            
+            {cartTotal < settings.freeShippingThreshold && (
+              <p className="text-xs text-green-600 mt-1">
+                Add ₹{(settings.freeShippingThreshold - cartTotal).toFixed(2)} more for free shipping
+              </p>
+            )}
             
             <div className="mt-4 space-y-2">
               <Link to="/cart" onClick={() => setIsCartOpen(false)}>
