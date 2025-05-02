@@ -76,11 +76,7 @@ export const Navbar = () => {
             >
               {currentUser && <NotificationsMenu notifications={notifications} />}
               <CartButton />
-              <UserMenu 
-                currentUser={currentUser}
-                isAdmin={isAdmin}
-                onLogoutClick={() => setShowLogoutDialog(true)}
-              />
+              <UserMenu onLogoutClick={() => setShowLogoutDialog(true)} />
             </motion.div>
           </div>
         </div>

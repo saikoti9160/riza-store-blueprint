@@ -23,13 +23,22 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { getInitials } from '@/lib/utils';
 import { toast } from 'sonner';
 
-export const UserMenu = () => {
-  const { currentUser, logout } = useAuth();
+interface UserMenuProps {
+  onLogoutClick?: () => void;
+}
+
+export const UserMenu = ({ onLogoutClick }: UserMenuProps = {}) => {
+  const { currentUser, logout, isAdmin } = useAuth();
   const navigate = useNavigate();
   const [isLoading, setIsLoading] = useState(false);
   const dropdownRef = useRef(null);
 
   const handleLogout = async () => {
+    if (onLogoutClick) {
+      onLogoutClick();
+      return;
+    }
+    
     try {
       setIsLoading(true);
       await logout();
