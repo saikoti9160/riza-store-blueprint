@@ -10,8 +10,6 @@ import AboutSection from "@/components/home/AboutSection";
 import Footer from "@/components/shared/Footer";
 
 const Index = () => {
-  const { products: featuredProducts, loading, error } = useFeaturedProducts(4);
-  
   return (
     <div className="min-h-screen bg-white overflow-x-hidden">
       <Navbar />
