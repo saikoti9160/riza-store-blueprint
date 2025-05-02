@@ -7,7 +7,7 @@ import Footer from '@/components/shared/Footer';
 
 const OrderSuccess = () => {
   return (
-    <div className="min-h-screen bg-white flex flex-col">
+    <div className="min-h-screen bg-white flex flex-col overflow-x-hidden">
       <Navbar />
       <div className="container mx-auto px-4 py-12 text-center flex-grow">
         <div className="max-w-md mx-auto">
