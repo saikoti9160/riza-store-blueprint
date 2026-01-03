@@ -6,13 +6,13 @@ import { getStorage } from "firebase/storage";
 
 // In production, use environment variables for these values
 const firebaseConfig = {
-  apiKey: "AIzaSyC_lCoH59J2i2Bf865s04BPP0oJQup62uU",
-  authDomain: "rizastore-845af.firebaseapp.com",
-  projectId: "rizastore-845af",
-  storageBucket: "rizastore-845af.firebasestorage.app",
-  messagingSenderId: "272978017925",
-  appId: "1:272978017925:web:106c2474095cebfe6df3ec",
-  measurementId: "G-8WML4EL82Q"
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID
 };
 
 // Initialize Firebase
