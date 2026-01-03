@@ -41,6 +41,54 @@ A modern, high-performance e-commerce blueprint built with React, Vite, Tailwind
 
 ---
 
+## 🏗️ System Architecture
+
+```mermaid
+graph TD
+    User([User/Admin]) <--> UI[React Components / shadcn-ui]
+    UI <--> Contexts[React Contexts: Auth, Cart, Wishlist, MasterData]
+    UI <--> Query[TanStack Query]
+    Contexts <--> Query
+    Query <--> Firebase[Firebase Services]
+    subgraph Firebase_Services
+        Auth[Firebase Auth]
+        DB[(Cloud Firestore)]
+        Storage[Firebase Storage]
+    end
+    Firebase <--> Auth
+    Firebase <--> DB
+    Firebase <--> Storage
+```
+
+The application follows a modular architecture where **React Contexts** manage global states (Auth, Cart, Wishlist), and **TanStack Query** handles asynchronous data synchronization with **Firebase**. The UI is built using a combination of custom components and **shadcn/ui** primitives.
+
+---
+
+## 🔄 User & Admin Flows
+
+### 🛒 Customer Shopping Flow
+```mermaid
+graph LR
+    Start(Home) --> Shop(Shop Page)
+    Shop --> Search(Filter/Search)
+    Search --> Details(Product Detail)
+    Details --> Cart(Add to Cart)
+    Cart --> Checkout(Checkout Page)
+    Checkout --> Success(Order Success)
+```
+
+### 🛠️ Admin Management Flow
+```mermaid
+graph LR
+    AdminLogin(Admin Login) --> Dashboard(Admin Dashboard)
+    Dashboard --> Products(Manage Products)
+    Dashboard --> Orders(Manage Orders)
+    Dashboard --> Analytics(View Analytics)
+    Dashboard --> Settings(Settings)
+```
+
+---
+
 ## 🏁 Getting Started
 
 ### Prerequisites
