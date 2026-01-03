@@ -1,73 +1,94 @@
-# Welcome to your Lovable project
+# Riza Store - E-commerce Blueprint
 
-## Project info
+A modern, high-performance e-commerce blueprint built with React, Vite, Tailwind CSS, and Firebase. This project provides a solid foundation for building full-featured online stores with a seamless user experience and a robust admin management system.
 
-**URL**: https://lovable.dev/projects/1c619b6b-590d-44ef-860b-b1c2c83f83dc
+## 🚀 Key Features
 
-## How can I edit this code?
+### User Interface
+- **Responsive Design**: Mobile-first approach using Tailwind CSS.
+- **Product Catalog**: Dynamic product listing with filtering and search capabilities.
+- **Product Details**: Comprehensive product information with image galleries and variants.
+- **Shopping Cart**: Real-time cart management with local/Firebase persistence.
+- **Wishlist**: Save favorite products for later.
+- **Advanced UI Components**: Built using shadcn/ui for a premium look and feel.
+- **Smooth Animations**: Powered by Framer Motion for interactive transitions.
 
-There are several ways of editing your application.
+### Customer Journey
+- **Authentication**: Secure login, signup, and password recovery via Firebase Auth.
+- **User Profile**: Manage personal information and shipping addresses.
+- **Order History**: Track past orders and their status.
+- **Checkout Flow**: Streamlined multi-step checkout with form validation.
 
-**Use Lovable**
+### Admin Dashboard
+- **Product Management**: Create, update, and delete products easily.
+- **Order Management**: Monitor and process customer orders.
+- **Analytics**: Visual insights into sales and performance using Recharts.
+- **Content Management**: Update store pages and legal policies.
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/1c619b6b-590d-44ef-860b-b1c2c83f83dc) and start prompting.
+---
 
-Changes made via Lovable will be committed automatically to this repo.
+## 🛠️ Technical Stack
 
-**Use your preferred IDE**
+- **Framework**: [React 18](https://reactjs.org/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **Language**: [TypeScript](https://www.typescriptlang.org/)
+- **Styling**: [Tailwind CSS](https://tailwindcss.com/) & [shadcn/ui](https://ui.shadcn.com/)
+- **State Management**: [TanStack Query (React Query)](https://tanstack.com/query/latest)
+- **Forms**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/)
+- **Backend/BAAS**: [Firebase](https://firebase.google.com/) (Auth, Database, Storage)
+- **Animations**: [Framer Motion](https://www.framer.com/motion/)
+- **Icons**: [Lucide React](https://lucide.dev/)
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+---
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+## 🏁 Getting Started
 
-Follow these steps:
+### Prerequisites
+- Node.js (v18 or higher)
+- npm or bun
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+### Installation
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+1. **Clone the repository**
+   ```sh
+   git clone https://github.com/saikoti9160/riza-store-blueprint.git
+   cd riza-store-blueprint
+   ```
 
-# Step 3: Install the necessary dependencies.
-npm i
+2. **Install dependencies**
+   ```sh
+   npm install
+   ```
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+3. **Configure Environment**
+   Create a `.env` file in the root directory and add your Firebase configuration:
+   ```env
+   VITE_FIREBASE_API_KEY=your_api_key
+   VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain
+   VITE_FIREBASE_PROJECT_ID=your_project_id
+   VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
+   VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
+   VITE_FIREBASE_APP_ID=your_app_id
+   ```
 
-**Edit a file directly in GitHub**
+4. **Start the development server**
+   ```sh
+   npm run dev
+   ```
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+---
 
-**Use GitHub Codespaces**
+## 📁 Project Structure
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+- `/src/components`: Reusable UI components and feature-specific parts.
+- `/src/pages`: Main application views and routes.
+- `/src/hooks`: Custom React hooks for logic reuse.
+- `/src/contexts`: React context providers for global state.
+- `/src/lib`: Utility functions and third-party library configurations.
+- `/src/types.ts`: TypeScript type definitions.
 
-## What technologies are used for this project?
+---
 
-This project is built with:
+## 📄 License
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/1c619b6b-590d-44ef-860b-b1c2c83f83dc) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+This project is licensed under the MIT License.
